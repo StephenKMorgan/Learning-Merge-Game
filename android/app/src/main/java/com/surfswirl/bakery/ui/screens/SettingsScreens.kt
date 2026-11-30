@@ -1,5 +1,6 @@
 package com.surfswirl.bakery.ui.screens
 
+import com.surfswirl.bakery.ui.theme.night
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -90,7 +91,7 @@ fun SettingsScreen(vm: GameViewModel, state: GameState) {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text("Your baker", style = MaterialTheme.typography.titleMedium)
-                            Text("${s.avatar.displayName} · name, hair, skin tone, apron and glasses", style = MaterialTheme.typography.bodySmall)
+                            Text("${s.avatar.displayName} · name, hair, beard, skin tone, apron and glasses", style = MaterialTheme.typography.bodySmall)
                         }
                         CandyButton("Customize", small = true, color = Palette.Pink, dark = Palette.PinkDark) {
                             vm.pushDialog(com.surfswirl.bakery.ui.Dialog.Customize)
@@ -124,6 +125,19 @@ fun SettingsScreen(vm: GameViewModel, state: GameState) {
             item {
                 Panel(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
+                        Text("Dark mode", style = MaterialTheme.typography.titleMedium)
+                        Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for ((id, label) in listOf("auto" to "Like my phone", "off" to "Light", "on" to "Dark")) {
+                                val sel = s.darkMode == id
+                                Box(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (sel) Palette.Green else Palette.Card)
+                                    .border(2.dp, if (sel) Palette.GreenDark else Palette.Edge, RoundedCornerShape(14.dp))
+                                    .semantics { contentDescription = "Dark mode $label" }.clickable { vm.updateSettings { it.copy(darkMode = id) } }
+                                    .padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                                    Text(label, style = MaterialTheme.typography.labelMedium, color = if (sel) Color.White else Palette.Cocoa)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(6.dp))
                         Text("Theme", style = MaterialTheme.typography.titleMedium)
                         Text("Auto follows the season's event. Or pick your favorite.", style = MaterialTheme.typography.bodySmall)
                         Spacer(Modifier.height(8.dp))
@@ -216,7 +230,7 @@ private fun Toggle(title: String, sub: String, value: Boolean, onChange: (Boolea
 private fun ThemeChip(name: String, icon: String, bg: Brush, selected: Boolean, onClick: () -> Unit) {
     Column(Modifier.width(84.dp).semantics { contentDescription = "Theme $name" }.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(bg)
-            .border(if (selected) 4.dp else 2.dp, if (selected) Palette.Green else Color.White, RoundedCornerShape(18.dp)),
+            .border(if (selected) 4.dp else 2.dp, if (selected) Palette.Green else Palette.Edge, RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center) { ItemArt(icon, Modifier.size(40.dp)) }
         Text(name, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2)
     }
@@ -230,7 +244,7 @@ fun StatsScreen(vm: GameViewModel, state: GameState) {
         ScreenHeader(vm, state, "Brain Stats", back = Screen.SETTINGS)
         LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
-                Panel(Modifier.fillMaxWidth(), color = Color(0xFFFFF3C4)) {
+                Panel(Modifier.fillMaxWidth(), color = Color(0xFFFFF3C4).night()) {
                     Text("Each puzzle type has a difficulty score for you (1.0 = average). It starts with words easier and numbers harder, " +
                         "then learns from every puzzle: how often it's solved, mistakes, hints, and how long it takes. " +
                         "A higher score means a lower puzzle level for the same reward, so prices stay fair.",

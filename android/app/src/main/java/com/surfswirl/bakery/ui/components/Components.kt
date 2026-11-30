@@ -1,5 +1,6 @@
 package com.surfswirl.bakery.ui.components
 
+import com.surfswirl.bakery.ui.theme.night
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -173,7 +174,7 @@ fun Color.darken(f: Float) = Color(red * (1 - f), green * (1 - f), blue * (1 - f
 
 /** Chunky game text with a darker outline, like in the big mobile games. */
 @Composable
-fun OutlinedText(text: String, size: Int, color: Color = Color.White, outline: Color = Palette.Cocoa, modifier: Modifier = Modifier,
+fun OutlinedText(text: String, size: Int, color: Color = Color.White, outline: Color = Palette.Ink, modifier: Modifier = Modifier,
                  align: TextAlign = TextAlign.Center) {
     Box(modifier) {
         val d = (size / 14f).coerceAtLeast(1f)
@@ -189,9 +190,9 @@ fun OutlinedText(text: String, size: Int, color: Color = Color.White, outline: C
 @Composable
 fun Panel(modifier: Modifier = Modifier, color: Color = Palette.Cream, radius: Dp = 22.dp, content: @Composable BoxScope.() -> Unit) {
     Box(
-        modifier.shadow(6.dp, RoundedCornerShape(radius), ambientColor = Palette.Cocoa, spotColor = Palette.Cocoa)
-            .clip(RoundedCornerShape(radius)).background(color)
-            .border(2.dp, Color.White, RoundedCornerShape(radius)),
+        modifier.shadow(6.dp, RoundedCornerShape(radius), ambientColor = Palette.Ink, spotColor = Palette.Ink)
+            .clip(RoundedCornerShape(radius)).background(color.night())
+            .border(2.dp, Palette.Edge, RoundedCornerShape(radius)),
         content = content,
     )
 }
@@ -307,7 +308,7 @@ fun Title(text: String, modifier: Modifier = Modifier) =
 
 @Composable
 fun Badge(text: String, modifier: Modifier = Modifier, color: Color = Palette.Ruby) {
-    Box(modifier.clip(RoundedCornerShape(50)).background(color).border(1.5.dp, Color.White, RoundedCornerShape(50))
+    Box(modifier.clip(RoundedCornerShape(50)).background(color).border(1.5.dp, Palette.Edge, RoundedCornerShape(50))
         .padding(horizontal = 6.dp, vertical = 1.dp), contentAlignment = Alignment.Center) {
         Text(text, color = Color.White, fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 11.sp)
     }
@@ -323,11 +324,11 @@ fun NavButton(art: String, label: String, modifier: Modifier = Modifier, dot: Bo
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box {
             Box(Modifier.size(50.dp).shadow(4.dp, CircleShape).clip(CircleShape)
-                .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFFFE9D6))))
-                .border(2.5.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                .background(Brush.verticalGradient(listOf(Palette.Card, Color(0xFFFFE9D6).night())))
+                .border(2.5.dp, Palette.Edge, CircleShape), contentAlignment = Alignment.Center) {
                 ItemArt(art, Modifier.size(34.dp))
             }
-            if (dot) Box(Modifier.size(14.dp).align(Alignment.TopEnd).clip(CircleShape).background(Palette.Ruby).border(2.dp, Color.White, CircleShape))
+            if (dot) Box(Modifier.size(14.dp).align(Alignment.TopEnd).clip(CircleShape).background(Palette.Ruby).border(2.dp, Palette.Edge, CircleShape))
         }
         OutlinedText(label, 12, outline = Color(0xFF6B3A22))
     }

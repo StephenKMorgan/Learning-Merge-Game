@@ -220,10 +220,19 @@ object Engine {
         var uid = s.nextUid
         val fx = mutableListOf<Fx>()
         val pool = chestPool(s, lv)
+        val sure = Content.chestSure(lv)
+        val helper = orderHelper(s, lv, rnd)
+        val size = Content.chestSize(lv)
         var disc = s.discovered
         while (left > 0) {
             val to = nearestEmpty(board, i) ?: break
-            val item = pool.random(rnd)
+            // Sure treats first, then something an order is waiting for, then surprises.
+            val n = size - left
+            val item = when {
+                n < sure.size -> sure[n]
+                n == sure.size && helper != null -> helper
+                else -> pool.random(rnd)
+            }
             board[to] = Cell(item, uid = uid)
             fx += Fx.Spawn(i, to, uid)
             uid++; left--
@@ -234,11 +243,25 @@ object Engine {
         return Outcome(s.copy(board = board, nextUid = uid, discovered = disc), fx)
     }
 
+    /** The surprises: items a few levels up the chains she can make (gift level 1: levels 2-3, 2: 3-4, 3: 4-5). */
     private fun chestPool(s: GameState, lv: Int): List<String> {
-        val chains = ownedChains(s)
-        val items = chains.flatMap { c -> (1..minOf(lv + 1, 3)).map { "$c:$it" } }
-        val extras = when (lv) { 1 -> listOf("coins:1", "energy:1"); 2 -> listOf("coins:2", "energy:2", "rubies:1"); else -> listOf("coins:3", "energy:2", "rubies:2") }
-        return items + extras + extras
+        val chains = ownedChains(s).ifEmpty { listOf("bread") }
+        val lo = lv + 1; val hi = lv + 2
+        val items = chains.flatMap { c ->
+            val max = Content.chain(c)?.items?.size ?: 3
+            (minOf(lo, max)..minOf(hi, max)).map { "$c:$it" }
+        }
+        val extras = when (lv) { 1 -> listOf("coins:2", "rubies:1"); 2 -> listOf("coins:3", "rubies:2"); else -> listOf("coins:4", "rubies:3") }
+        return items + extras
+    }
+
+    /** An item one of her orders is asking for (the exact item from a Mega Gift, one level below from smaller gifts). */
+    private fun orderHelper(s: GameState, lv: Int, rnd: Random): String? {
+        val wants = s.orders.flatMap { it.wants }.filter { Content.chain(Content.parse(it)?.first ?: "")?.event == null }
+        val want = wants.randomOrNull(rnd) ?: return null
+        val (c, l) = Content.parse(want) ?: return null
+        val level = if (lv >= 3) l else maxOf(1, l - 1)
+        return "$c:$level"
     }
 
     /** Item chains the player can make with the generators they own. */

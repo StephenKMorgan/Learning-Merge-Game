@@ -1,5 +1,6 @@
 package com.surfswirl.bakery.ui.screens
 
+import com.surfswirl.bakery.ui.theme.night
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -125,7 +126,7 @@ private fun tutorialText(step: Int) = when (step) {
 
 @Composable
 private fun TutorialBanner(text: String) {
-    Panel(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), color = Color(0xFFFFF3C4)) {
+    Panel(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp), color = Color(0xFFFFF3C4).night()) {
         Row(Modifier.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
             ItemArt("surf_face", Modifier.size(34.dp).bob(3f))
             Spacer(Modifier.width(8.dp))
@@ -145,10 +146,10 @@ private fun Hud(vm: GameViewModel, state: GameState, geo: Geometry) {
         Box(Modifier.semantics { contentDescription = "Level ${state.level}" }.onGloballyPositioned {
             val p = it.positionInWindow(); geo.xp = Offset(p.x + it.size.width / 2f, p.y + it.size.height / 2f)
         }.clickable { vm.toast("Level ${state.level} · ${state.xp}/${Economy.xpToNext(state.level)} XP to the next level") }) {
-            Box(Modifier.size(46.dp).shadow(3.dp, CircleShape).clip(CircleShape).background(Color.White).border(2.5.dp, Palette.Gold, CircleShape),
+            Box(Modifier.size(46.dp).shadow(3.dp, CircleShape).clip(CircleShape).background(Palette.Card).border(2.5.dp, Palette.Gold, CircleShape),
                 contentAlignment = Alignment.Center) { ItemArt("mandy_face", Modifier.size(42.dp)) }
             Box(Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).size(22.dp).clip(CircleShape).background(Palette.Blue)
-                .border(2.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                .border(2.dp, Palette.Edge, CircleShape), contentAlignment = Alignment.Center) {
                 OutlinedText("${state.level}", 12, outline = Palette.BlueDark)
             }
         }
@@ -198,7 +199,7 @@ private fun OrderCard(vm: GameViewModel, state: GameState, o: Order) {
         .graphicsLayer { scaleX = enter.value; scaleY = enter.value }
         .semantics { contentDescription = "Order from ${who.name}" }
         .clickable { vm.toast("${who.name}: “${o.line}”") },
-        color = if (ready) Color(0xFFE9FFE4) else Palette.Cream) {
+        color = if (ready) Color(0xFFE9FFE4).night() else Palette.Cream) {
         Column(Modifier.padding(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ItemArt(who.art, Modifier.size(40.dp).bob(2f, 1800 + (o.id % 500).toInt()))
@@ -209,7 +210,7 @@ private fun OrderCard(vm: GameViewModel, state: GameState, o: Order) {
                         Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x22FFB070))) {
                             ItemArt(Content.art(w), Modifier.fillMaxSize().padding(3.dp).wiggle(have && ready, 4f))
                             if (have) Box(Modifier.size(16.dp).align(Alignment.BottomEnd).clip(CircleShape).background(Palette.Green)
-                                .border(1.5.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) { OutlinedText("✓", 10, outline = Palette.GreenDark) }
+                                .border(1.5.dp, Palette.Edge, CircleShape), contentAlignment = Alignment.Center) { OutlinedText("✓", 10, outline = Palette.GreenDark) }
                         }
                     }
                 }
@@ -289,7 +290,7 @@ private fun Board(vm: GameViewModel, state: GameState, ui: Ui, geo: Geometry) {
             ui.selected?.let { s ->
                 if (state.board.getOrNull(s)?.item != null) {
                     Box(Modifier.offset(cell * (s % BOARD_COLS), cell * (s / BOARD_COLS)).size(cell).pulse(amount = 0.05f, period = 600)
-                        .border(3.dp, Color.White, RoundedCornerShape(cell * 0.24f))
+                        .border(3.dp, Palette.Edge, RoundedCornerShape(cell * 0.24f))
                         .background(Color.White.copy(alpha = 0.25f), RoundedCornerShape(cell * 0.24f)))
                 }
             }
@@ -387,7 +388,7 @@ private fun BoardItem(vm: GameViewModel, i: Int, c: Cell, cell: Dp, gens: Map<St
         if (c.boxed) {
             Box(Modifier.fillMaxSize().padding(2.dp).clip(RoundedCornerShape(cell * 0.22f))
                 .background(Brush.verticalGradient(listOf(Color(0xFFE2B37E), Color(0xFFC48A55))))
-                .border(2.dp, Color(0xFFF5D7AE), RoundedCornerShape(cell * 0.22f))) {
+                .border(2.dp, Color(0xFFF5D7AE).night(), RoundedCornerShape(cell * 0.22f))) {
                 ItemArt(Content.art(item), Modifier.fillMaxSize().padding(cell * 0.18f), alpha = 0.55f, gray = true)
                 // tape
                 Box(Modifier.align(Alignment.Center).fillMaxWidth().height(cell * 0.16f).background(Color(0x99F7E2B8)))
@@ -412,7 +413,7 @@ private fun BoardItem(vm: GameViewModel, i: Int, c: Cell, cell: Dp, gens: Map<St
         if (ch?.id == "chest" && c.left > 0) Badge("${c.left}", Modifier.align(Alignment.TopEnd))
         if (ch?.event != null) ItemArt("sparkles", Modifier.size(cell * 0.3f).align(Alignment.TopStart))
         if (wanted) Box(Modifier.align(Alignment.TopEnd).size(cell * 0.3f).clip(CircleShape).background(Palette.Green)
-            .border(1.5.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) { OutlinedText("✓", 10, outline = Palette.GreenDark) }
+            .border(1.5.dp, Palette.Edge, CircleShape), contentAlignment = Alignment.Center) { OutlinedText("✓", 10, outline = Palette.GreenDark) }
         if (!gen && ch != null && ch.collect == null && ch.id != "chest" && Content.level(item) == ch.max)
             ItemArt("star", Modifier.size(cell * 0.3f).align(Alignment.BottomEnd))
     }
@@ -487,7 +488,11 @@ private fun itemSubtitle(s: GameState, c: Cell, now: Long): String {
     }
     val ch = Content.chainOf(item) ?: return ""
     if (ch.collect != null) return "Tap to collect +${Content.collectAmount(item)}. Merge two for more!"
-    if (ch.id == "chest") return "Tap again to open! It holds ${if (c.left > 0) c.left else Content.chestSize(Content.level(item))} items."
+    if (ch.id == "chest") {
+        val lv = Content.level(item)
+        val what = when (lv) { 1 -> "coins, energy"; 2 -> "rubies, coins, energy"; else -> "rubies, lots of coins, energy" }
+        return "Tap again to open! ${if (c.left > 0) c.left else Content.chestSize(lv)} treats inside: $what, something for an order and a surprise."
+    }
     val next = Content.next(item)
     val lv = "Level ${Content.level(item)} of ${ch.max}"
     if (ch.event != null) return "$lv · Turn in for ${Events.points(Content.level(item))} event points, or merge for more."
@@ -501,7 +506,7 @@ private fun ItemActions(vm: GameViewModel, state: GameState, c: Cell) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
         val ch = Content.chainOf(item)
         if (ch != null && ch.collect == null) {
-            Box(Modifier.size(34.dp).clip(CircleShape).background(Palette.Blue).border(2.dp, Color.White, CircleShape)
+            Box(Modifier.size(34.dp).clip(CircleShape).background(Palette.Blue).border(2.dp, Palette.Edge, CircleShape)
                 .semantics { contentDescription = "Item info" }.clickable { vm.pushDialog(Dialog.ChainInfo(ch.id)) },
                 contentAlignment = Alignment.Center) { OutlinedText("i", 16, outline = Palette.BlueDark) }
         }
@@ -543,8 +548,8 @@ private object Story {
 
 /** Board tile colours (light, dark, frame) for each chapter's place. */
 private fun boardPalette(chapter: Int, colors: com.surfswirl.bakery.ui.theme.GameColors) = when (chapter) {
-    1 -> Triple(Color(0xFFF1FBE9), Color(0xFFE0F2D3), Color(0xFF6FA35E))      // patio: garden greens
-    2 -> Triple(Color(0xFFF3F9FE), Color(0xFFE0EDF8), Color(0xFF5D8FB5))      // kitchen: blue and white tiles
+    1 -> Triple(Color(0xFFF1FBE9).night(), Color(0xFFE0F2D3).night(), Color(0xFF6FA35E))      // patio: garden greens
+    2 -> Triple(Color(0xFFF3F9FE).night(), Color(0xFFE0EDF8).night(), Color(0xFF5D8FB5))      // kitchen: blue and white tiles
     else -> Triple(colors.tileA, colors.tileB, colors.frame)                  // bakery: the theme's colours
 }
 
@@ -552,7 +557,7 @@ private fun boardPalette(chapter: Int, colors: com.surfswirl.bakery.ui.theme.Gam
 @Composable
 private fun ObstacleTile(c: Cell, cell: Dp) {
     val (top, bottom, icon) = when (c.cover) {
-        "web" -> Triple(Color(0xFFE9E4EE), Color(0xFFCFC6D8), "")
+        "web" -> Triple(Color(0xFFE9E4EE).night(), Color(0xFFCFC6D8), "")
         "sack" -> Triple(Color(0xFFF1DDB5), Color(0xFFD9B987), "")
         "leaves" -> Triple(Color(0xFFFFD9A8), Color(0xFFF0A868), "fallen_leaf")
         "drift" -> Triple(Color(0xFFFFFFFF), Color(0xFFDDEEFF), "snowflake")
@@ -568,7 +573,7 @@ private fun ObstacleTile(c: Cell, cell: Dp) {
                     drawLine(Color(0xFF8A5A34), Offset(w * 0.12f, w * 0.12f), Offset(w * 0.88f, w * 0.88f), w * 0.07f)
                     drawLine(Color(0xFF8A5A34), Offset(w * 0.88f, w * 0.12f), Offset(w * 0.12f, w * 0.88f), w * 0.07f)
                 }
-                Box(Modifier.align(Alignment.Center).size(cell * 0.58f).clip(CircleShape).background(Color.White)
+                Box(Modifier.align(Alignment.Center).size(cell * 0.58f).clip(CircleShape).background(Palette.Card)
                     .border(2.dp, Palette.Orange, CircleShape), contentAlignment = Alignment.Center) {
                     ItemArt(Content.art(c.need), Modifier.size(cell * 0.44f))
                 }
@@ -587,7 +592,7 @@ private fun ObstacleTile(c: Cell, cell: Dp) {
             "sack" -> {
                 Canvas(Modifier.fillMaxSize()) {
                     val w = size.width
-                    drawRoundRect(Color(0xFFFFF6E6), Offset(w * 0.2f, w * 0.28f), Size(w * 0.6f, w * 0.6f), CornerRadius(w * 0.12f))
+                    drawRoundRect(Color(0xFFFFF6E6).night(), Offset(w * 0.2f, w * 0.28f), Size(w * 0.6f, w * 0.6f), CornerRadius(w * 0.12f))
                     drawRect(Color(0xFFC98B62), Offset(w * 0.3f, w * 0.2f), Size(w * 0.4f, w * 0.1f))
                 }
                 Text("FLOUR", Modifier.align(Alignment.Center).padding(top = cell * 0.18f), fontSize = (cell.value * 0.15f).sp,

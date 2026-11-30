@@ -1,5 +1,6 @@
 package com.surfswirl.bakery.ui.puzzles
 
+import com.surfswirl.bakery.ui.theme.night
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -110,7 +111,7 @@ fun PuzzleScreen(vm: GameViewModel, ui: Ui, particles: Particles) {
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(42.dp).clip(CircleShape).background(Color.White).border(2.dp, Palette.Ruby, CircleShape)
+            Box(Modifier.size(42.dp).clip(CircleShape).background(Palette.Card).border(2.dp, Palette.Ruby, CircleShape)
                 .semantics { contentDescription = "Quit puzzle" }.clickable { vm.quitPuzzle() }, contentAlignment = Alignment.Center) {
                 OutlinedText("✕", 18, color = Palette.Ruby, outline = Color.White)
             }
@@ -162,7 +163,7 @@ private fun Tile(text: String, size: Dp, color: Color, modifier: Modifier = Modi
     val pressed = remember { mutableStateOf(false) }
     Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f))
         .background(Brush.verticalGradient(listOf(color, color.copy(red = color.red * 0.92f, green = color.green * 0.92f, blue = color.blue * 0.92f))))
-        .border(2.dp, Color.White, RoundedCornerShape(size * 0.22f))
+        .border(2.dp, Palette.Edge, RoundedCornerShape(size * 0.22f))
         .then(if (onClick != null) Modifier.semantics { contentDescription = "Tile $text" }.clickable { onClick() } else Modifier),
         contentAlignment = Alignment.Center) {
         Text(text, fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.5f).sp, color = textColor)
@@ -194,7 +195,7 @@ private fun HintButton(modifier: Modifier = Modifier, label: String = "Hint", on
 private fun Dots(total: Int, done: Int) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         repeat(total) { i ->
-            Box(Modifier.size(14.dp).clip(CircleShape).background(if (i < done) Palette.Green else Color(0x33000000)).border(1.5.dp, Color.White, CircleShape))
+            Box(Modifier.size(14.dp).clip(CircleShape).background(if (i < done) Palette.Green else Color(0x33000000)).border(1.5.dp, Palette.Edge, CircleShape))
         }
     }
 }
@@ -242,7 +243,7 @@ fun Scramble(level: Int, rnd: Random, host: PuzzleHost) {
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 slots.forEachIndexed { i, li ->
                     Tile(li?.let { letters[it].toString() } ?: "", tile,
-                        if (solvedWord) Color(0xFFB8F5B0) else if (i < locked) Color(0xFFFFE08A) else Color(0xFFFFF6EA),
+                        if (solvedWord) Color(0xFFB8F5B0).night() else if (i < locked) Color(0xFFFFE08A).night() else Color(0xFFFFF6EA).night(),
                         onClick = { if (i >= locked && li != null && !solvedWord) slots[i] = null })
                 }
             }
@@ -251,7 +252,7 @@ fun Scramble(level: Int, rnd: Random, host: PuzzleHost) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             letters.forEachIndexed { i, c ->
                 val used = i in slots
-                Tile(c.toString(), 54.dp, if (used) Color(0x33FFFFFF) else Color(0xFFFFC98A), Modifier.graphicsLayer { alpha = if (used) 0.3f else 1f },
+                Tile(c.toString(), 54.dp, if (used) Color(0x33FFFFFF) else Color(0xFFFFC98A).night(), Modifier.graphicsLayer { alpha = if (used) 0.3f else 1f },
                     onClick = {
                         if (!used && !solvedWord) {
                             val e = slots.indexOfFirst { it == null }
@@ -340,7 +341,7 @@ fun SecretWord(level: Int, rnd: Random, host: PuzzleHost) {
                             val ch = when { g != null -> g[c]; r == guesses.size -> current.getOrNull(c); else -> null }
                             val color = when (marks?.get(c)) {
                                 Generators.Mark.HIT -> Color(0xFF6CCB5F); Generators.Mark.NEAR -> Color(0xFFF2C14E); Generators.Mark.MISS -> Color(0xFFB9AFA8)
-                                null -> if (r == guesses.size && c in revealed && ch == null) Color(0xFFFFF0B8) else Color(0xFFFFF6EA)
+                                null -> if (r == guesses.size && c in revealed && ch == null) Color(0xFFFFF0B8).night() else Color(0xFFFFF6EA).night()
                             }
                             val flip by animateFloatAsState(if (marks != null) 360f else 0f, tween(500, delayMillis = c * 90), label = "flip")
                             Tile(ch?.toString() ?: if (r == guesses.size && c in revealed) answer[c].lowercase() else "", cell, color,
@@ -424,10 +425,10 @@ fun QuickMath(level: Int, rnd: Random, host: PuzzleHost) {
         Spacer(Modifier.height(24.dp))
         Panel(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                OutlinedText(q.text + " = ?", 40, outline = Palette.Cocoa, color = Color.White)
+                OutlinedText(q.text + " = ?", 40, outline = Palette.Ink, color = Color.White)
                 Spacer(Modifier.height(12.dp))
                 Shake(shake) {
-                    Box(Modifier.width(180.dp).height(64.dp).clip(RoundedCornerShape(16.dp)).background(Color.White)
+                    Box(Modifier.width(180.dp).height(64.dp).clip(RoundedCornerShape(16.dp)).background(Palette.Card)
                         .border(3.dp, Palette.Blue, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
                         Text(flash ?: input.ifEmpty { " " }, fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 34.sp,
                             color = if (flash != null) Palette.GreenDark else Palette.Cocoa)
@@ -490,11 +491,11 @@ fun Patterns(level: Int, rnd: Random, host: PuzzleHost) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             p.shown.forEachIndexed { i, n ->
                 Box(Modifier.height(54.dp).width(if (n.toString().length > 3) 74.dp else 56.dp).clip(RoundedCornerShape(14.dp))
-                    .background(Color(0xFFFFF6EA)).border(2.dp, Color.White, RoundedCornerShape(14.dp)).bob(2f, 1300 + i * 120),
+                    .background(Color(0xFFFFF6EA).night()).border(2.dp, Palette.Edge, RoundedCornerShape(14.dp)).bob(2f, 1300 + i * 120),
                     contentAlignment = Alignment.Center) { Text("$n", fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Palette.Cocoa) }
             }
             Shake(shake) {
-                Box(Modifier.height(54.dp).width(80.dp).clip(RoundedCornerShape(14.dp)).background(Color.White)
+                Box(Modifier.height(54.dp).width(80.dp).clip(RoundedCornerShape(14.dp)).background(Palette.Card)
                     .border(3.dp, Palette.Purple, RoundedCornerShape(14.dp)).pulse(input.isEmpty()), contentAlignment = Alignment.Center) {
                     Text(flash ?: input.ifEmpty { "?" }, fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 24.sp,
                         color = if (flash != null) Palette.GreenDark else Palette.Purple)
@@ -569,8 +570,8 @@ fun Memory(level: Int, rnd: Random, host: PuzzleHost) {
                         val rot by animateFloatAsState(if (faceUp) 180f else 0f, tween(300), label = "card")
                         Box(Modifier.size(size).graphicsLayer { rotationY = rot; cameraDistance = 12f * density }
                             .clip(RoundedCornerShape(16.dp))
-                            .background(if (rot > 90f) (if (i in matched) Color(0xFFDFF7D8) else Color.White) else Palette.Pink)
-                            .border(3.dp, Color.White, RoundedCornerShape(16.dp))
+                            .background(if (rot > 90f) (if (i in matched) Color(0xFFDFF7D8).night() else Color.White) else Palette.Pink)
+                            .border(3.dp, Palette.Edge, RoundedCornerShape(16.dp))
                             .semantics { contentDescription = "Card ${i + 1}" }
                             .clickable { tap(i) }, contentAlignment = Alignment.Center) {
                             if (rot > 90f) ItemArt(cards[i], Modifier.fillMaxSize().padding(10.dp).graphicsLayer { rotationY = 180f })
@@ -620,10 +621,10 @@ fun SudokuGame(level: Int, rnd: Random, host: PuzzleHost) {
                             val boxShade = ((r / puz.boxRows) + (c / puz.boxCols)) % 2 == 0
                             val selRow = sel >= 0 && (sel / n == r || sel % n == c)
                             val bg = when {
-                                i == sel -> Color(0xFFFFE08A)
-                                grid[i] != 0 && sel >= 0 && grid[i] == grid[sel] -> Color(0xFFFFF0B8)
-                                selRow -> Color(0xFFFFF4DE)
-                                boxShade -> Color(0xFFFFFBF5) else -> Color(0xFFFFEEDC)
+                                i == sel -> Color(0xFFFFE08A).night()
+                                grid[i] != 0 && sel >= 0 && grid[i] == grid[sel] -> Color(0xFFFFF0B8).night()
+                                selRow -> Color(0xFFFFF4DE).night()
+                                boxShade -> Color(0xFFFFFBF5).night() else -> Color(0xFFFFEEDC).night()
                             }
                             Box(Modifier.size(cell - 2.dp / n).padding(
                                 start = if (c % puz.boxCols == 0 && c > 0) 1.5.dp else 0.5.dp,
@@ -642,7 +643,7 @@ fun SudokuGame(level: Int, rnd: Random, host: PuzzleHost) {
         Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (v in 1..n) {
-                Box(Modifier.size(if (n == 9) 36.dp else 52.dp).clip(RoundedCornerShape(12.dp)).background(Color.White)
+                Box(Modifier.size(if (n == 9) 36.dp else 52.dp).clip(RoundedCornerShape(12.dp)).background(Palette.Card)
                     .border(2.dp, Palette.Blue, RoundedCornerShape(12.dp)).semantics { contentDescription = "Number $v" }.clickable { place(v) },
                     contentAlignment = Alignment.Center) { Text("$v", fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = Palette.BlueDark) }
             }

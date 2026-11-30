@@ -101,7 +101,8 @@ fun App(vm: GameViewModel) {
     }
 
     androidx.compose.runtime.CompositionLocalProvider(com.surfswirl.bakery.ui.theme.LocalAvatar provides state.settings.avatar) {
-    BakeryTheme(theme) {
+    val dark = when (state.settings.darkMode) { "on" -> true; "off" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
+    BakeryTheme(theme, dark) {
         val c = LocalGameColors.current
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(c.bgTop, c.bgBottom)))) {
             FloatingBackground(theme.particles)

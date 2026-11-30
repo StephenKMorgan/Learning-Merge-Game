@@ -1,5 +1,6 @@
 package com.surfswirl.bakery.ui.screens
 
+import com.surfswirl.bakery.ui.theme.night
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -90,12 +91,12 @@ import java.time.temporal.ChronoUnit
 @Composable
 fun ScreenHeader(vm: GameViewModel, state: GameState, title: String, back: Screen = Screen.BOARD) {
     Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(Color.White).border(2.dp, LocalGameColors.current.accent, CircleShape)
+        Box(Modifier.size(44.dp).clip(CircleShape).background(Palette.Card).border(2.dp, LocalGameColors.current.accent, CircleShape)
             .semantics { contentDescription = "Back" }.clickable { vm.go(back) }, contentAlignment = Alignment.Center) {
             OutlinedText("‹", 26, color = LocalGameColors.current.accent, outline = Color.White)
         }
         Spacer(Modifier.width(8.dp))
-        OutlinedText(title, 24, modifier = Modifier.weight(1f), align = TextAlign.Start, outline = Palette.Cocoa)
+        OutlinedText(title, 24, modifier = Modifier.weight(1f), align = TextAlign.Start, outline = Palette.Ink)
         CurrencyPill("coin", "${state.coins}", Palette.Coin, Modifier.width(92.dp))
         CurrencyPill("gem_stone", "${state.rubies}", Palette.Ruby, Modifier.width(80.dp))
     }
@@ -111,7 +112,7 @@ fun ShopScreen(vm: GameViewModel, state: GameState) {
         LazyVerticalGrid(GridCells.Fixed(2), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item(span = { GridItemSpan(2) }) {
-                Panel(Modifier.fillMaxWidth(), color = Color(0xFFFFF3C4)) {
+                Panel(Modifier.fillMaxWidth(), color = Color(0xFFFFF3C4).night()) {
                     Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         ItemArt("brain", Modifier.size(46.dp).bob(3f))
                         Spacer(Modifier.width(8.dp))
@@ -149,8 +150,8 @@ fun ShopScreen(vm: GameViewModel, state: GameState) {
 private fun VipBanner(vm: GameViewModel, state: GameState) {
     val active = Engine.vip(state, vm.today())
     Panel(Modifier.fillMaxWidth().clickable { vm.pushDialog(Dialog.Vip) },
-        color = Color(0xFFFFE9A6)) {
-        Box(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFFFFE07A), Color(0xFFFFB86B))))) {
+        color = Color(0xFFFFE9A6).night()) {
+        Box(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFFFFE07A).night(), Color(0xFFFFB86B))))) {
             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 ItemArt("ticket", Modifier.size(56.dp).rotate(-12f).pulse(!active))
                 Spacer(Modifier.width(10.dp))
@@ -225,7 +226,7 @@ fun PassScreen(vm: GameViewModel, state: GameState) {
                         Modifier.weight(1f)) { vm.claimPass(t, false) }
                     Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) {
                         Box(Modifier.size(34.dp).clip(CircleShape).background(if (t < tier) Palette.Gold else Palette.Gray)
-                            .border(2.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) { OutlinedText("${t + 1}", 13) }
+                            .border(2.dp, Palette.Edge, CircleShape), contentAlignment = Alignment.Center) { OutlinedText("${t + 1}", 13) }
                     }
                     PassCell(Economy.passVip(t), reached = t < tier, claimed = t in state.passClaimedVip, locked = !vip,
                         Modifier.weight(1f), gold = true) { vm.claimPass(t, true) }
@@ -238,7 +239,7 @@ fun PassScreen(vm: GameViewModel, state: GameState) {
 @Composable
 private fun PassCell(r: Reward, reached: Boolean, claimed: Boolean, locked: Boolean, modifier: Modifier, gold: Boolean = false, onClaim: () -> Unit) {
     val can = reached && !claimed && !locked
-    Panel(modifier.height(78.dp).clickable(enabled = can) { onClaim() }, color = if (gold) Color(0xFFFFF0C2) else Palette.Cream) {
+    Panel(modifier.height(78.dp).clickable(enabled = can) { onClaim() }, color = if (gold) Color(0xFFFFF0C2).night() else Palette.Cream) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             RewardRow(r, Modifier.graphicsLayer { alpha = if (claimed) 0.35f else 1f }.then(if (can) Modifier.pulse() else Modifier), size = 34.dp)
             if (claimed) OutlinedText("✓", 28, color = Palette.Green, outline = Color.White)

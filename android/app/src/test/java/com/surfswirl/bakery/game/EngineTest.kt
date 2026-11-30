@@ -128,8 +128,14 @@ class EngineTest {
         assertEquals(s.coins + 15, c.state.coins)
         s = c.state
         val g = Engine.tap(s, i(2, 4), t0, day, Random(1))
-        assertEquals(3, g.fx.filterIsInstance<Fx.Spawn>().size)
+        val spawned = g.fx.filterIsInstance<Fx.Spawn>()
+        assertEquals(4, spawned.size)
         assertNull(g.state.board[i(2, 4)].item)
+        // the sure treats come first, then something for an order
+        val items = spawned.map { g.state.board[it.to].item }
+        assertEquals(listOf("coins:2", "energy:2"), items.take(2))
+        val wanted = s.orders.flatMap { it.wants }.map { Content.parse(it)!!.first }
+        if (wanted.isNotEmpty()) assertTrue(Content.parse(items[2]!!)!!.first in wanted)
     }
 
     @Test fun storageAndPending() {

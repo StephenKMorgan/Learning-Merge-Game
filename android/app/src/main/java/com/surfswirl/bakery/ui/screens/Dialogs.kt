@@ -1,5 +1,6 @@
 package com.surfswirl.bakery.ui.screens
 
+import com.surfswirl.bakery.ui.theme.night
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -146,10 +147,10 @@ private fun CustomizeDialog(vm: GameViewModel, state: GameState) {
         )
         Spacer(Modifier.height(8.dp))
         Text("Hair style", style = MaterialTheme.typography.titleSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for ((id, name) in com.surfswirl.bakery.game.Looks.hairStyles) {
                 val sel = a.hairStyle == id
-                Column(Modifier.width(70.dp).clip(RoundedCornerShape(14.dp)).background(if (sel) Color(0xFFFFE08A) else Color(0xFFFFF1E2))
+                Column(Modifier.width(70.dp).clip(RoundedCornerShape(14.dp)).background(if (sel) Color(0xFFFFE08A).night() else Color(0xFFFFF1E2).night())
                     .border(if (sel) 3.dp else 1.5.dp, if (sel) Palette.Orange else Color.White, RoundedCornerShape(14.dp))
                     .semantics { contentDescription = "Hair $name" }.clickable { vm.updateAvatar { it.copy(hairStyle = id) } }
                     .padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -165,6 +166,11 @@ private fun CustomizeDialog(vm: GameViewModel, state: GameState) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CandyButton(if (a.glasses) "Glasses: on" else "Glasses: off", Modifier.weight(1f), small = true,
                 color = Palette.Blue, dark = Palette.BlueDark) { vm.updateAvatar { it.copy(glasses = !it.glasses) } }
+            CandyButton(if (a.beard) "Beard: on" else "Beard: off", Modifier.weight(1f), small = true,
+                color = Palette.Orange, dark = Palette.OrangeDark) { vm.updateAvatar { it.copy(beard = !it.beard) } }
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CandyButton("Original", Modifier.weight(1f), small = true, color = Palette.Gray, dark = Palette.GrayDark) {
                 vm.updateAvatar { com.surfswirl.bakery.game.Avatar() }
             }
@@ -224,11 +230,11 @@ fun Card(vm: GameViewModel, title: String, closable: Boolean = true, content: @C
                 horizontalAlignment = Alignment.CenterHorizontally) { content() }
         }
         Box(Modifier.align(Alignment.TopCenter).clip(RoundedCornerShape(50)).background(Palette.Pink)
-            .border(3.dp, Color.White, RoundedCornerShape(50)).padding(horizontal = 22.dp, vertical = 6.dp)) {
+            .border(3.dp, Palette.Edge, RoundedCornerShape(50)).padding(horizontal = 22.dp, vertical = 6.dp)) {
             OutlinedText(title, 20, outline = Palette.PinkDark)
         }
         if (closable) Box(Modifier.align(Alignment.TopEnd).padding(top = 14.dp).size(36.dp).clip(CircleShape).background(Palette.Ruby)
-            .border(2.dp, Color.White, CircleShape).semantics { contentDescription = "Close" }.clickable { vm.closeDialog() },
+            .border(2.dp, Palette.Edge, CircleShape).semantics { contentDescription = "Close" }.clickable { vm.closeDialog() },
             contentAlignment = Alignment.Center) { OutlinedText("✕", 16, outline = Palette.PinkDark) }
     }
 }
@@ -248,7 +254,7 @@ private fun Talk(lines: List<Line>, title: String, onDone: () -> Unit) {
         Row(verticalAlignment = Alignment.Bottom) {
             ItemArt(who.art, Modifier.size(110.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.bob(3f))
             Spacer(Modifier.width(4.dp))
-            Box(Modifier.clip(RoundedCornerShape(50)).background(Palette.Pink).border(2.dp, Color.White, RoundedCornerShape(50))
+            Box(Modifier.clip(RoundedCornerShape(50)).background(Palette.Pink).border(2.dp, Palette.Edge, RoundedCornerShape(50))
                 .padding(horizontal = 14.dp, vertical = 4.dp)) { OutlinedText(if (who.id == "mandy") avatar.displayName else who.name, 16, outline = Palette.PinkDark) }
         }
         Panel(Modifier.fillMaxWidth()) {
@@ -270,7 +276,7 @@ private fun RewardDialog(title: String, lucky: Boolean, content: @Composable () 
             OutlinedText(title, 32, outline = Palette.OrangeDark)
             if (lucky) {
                 Spacer(Modifier.height(4.dp))
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Palette.Purple).border(2.dp, Color.White, RoundedCornerShape(50))
+                Box(Modifier.clip(RoundedCornerShape(50)).background(Palette.Purple).border(2.dp, Palette.Edge, RoundedCornerShape(50))
                     .padding(horizontal = 14.dp, vertical = 4.dp).wiggle(true, 3f)) { OutlinedText("✨ Lucky bonus! Surf found extra ✨", 15, outline = Palette.PurpleDark) }
             }
             Spacer(Modifier.height(16.dp))
@@ -295,7 +301,7 @@ private fun DailyDialog(vm: GameViewModel, state: GameState) {
                 val past = i < idx
                 val current = i == idx && avail
                 Box(Modifier.width(if (i == 6) 150.dp else 72.dp).height(92.dp).clip(RoundedCornerShape(16.dp))
-                    .background(if (current) Color(0xFFFFE08A) else if (past) Color(0xFFE6F8E0) else Color(0xFFFFF1E2))
+                    .background(if (current) Color(0xFFFFE08A).night() else if (past) Color(0xFFE6F8E0).night() else Color(0xFFFFF1E2).night())
                     .border(if (current) 3.dp else 1.5.dp, if (current) Palette.Orange else Color.White, RoundedCornerShape(16.dp))
                     .then(if (current) Modifier.pulse(amount = 0.04f) else Modifier), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -342,7 +348,7 @@ private fun RechargeDialog(vm: GameViewModel, state: GameState, gid: String) {
     Card(vm, def.name) {
         ItemArt(def.art, Modifier.size(90.dp).bob())
         Text("Recharging…", style = MaterialTheme.typography.titleLarge)
-        OutlinedText(mmss(left), 30, outline = Palette.Cocoa)
+        OutlinedText(mmss(left), 30, outline = Palette.Ink)
         Text("Ready in a little while, or speed it up:", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
         CandyButton("Brain puzzle", Modifier.fillMaxWidth(), icon = "brain") { vm.rechargeWithPuzzle(gid) }
@@ -412,7 +418,7 @@ private fun PickPuzzleDialog(vm: GameViewModel, ui: Ui) {
             }
         }
         Box(Modifier.align(Alignment.TopCenter).clip(RoundedCornerShape(50)).background(Palette.Purple)
-            .border(3.dp, Color.White, RoundedCornerShape(50)).padding(horizontal = 22.dp, vertical = 6.dp)) {
+            .border(3.dp, Palette.Edge, RoundedCornerShape(50)).padding(horizontal = 22.dp, vertical = 6.dp)) {
             OutlinedText(title, 20, outline = Palette.PurpleDark)
         }
     }
@@ -450,7 +456,7 @@ private fun StorageDialog(vm: GameViewModel, state: GameState) {
         Spacer(Modifier.height(10.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             state.storage.forEachIndexed { i, item ->
-                Box(Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFFFE9D2)).border(2.dp, Color.White, RoundedCornerShape(16.dp))
+                Box(Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFFFFE9D2).night()).border(2.dp, Palette.Edge, RoundedCornerShape(16.dp))
                     .clickable(enabled = item != null) { vm.unstore(i) }, contentAlignment = Alignment.Center) {
                     if (item != null) ItemArt(Content.art(item), Modifier.size(52.dp))
                 }

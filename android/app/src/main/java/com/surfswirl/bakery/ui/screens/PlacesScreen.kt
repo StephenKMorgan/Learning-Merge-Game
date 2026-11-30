@@ -1,5 +1,6 @@
 package com.surfswirl.bakery.ui.screens
 
+import com.surfswirl.bakery.ui.theme.night
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -122,7 +123,7 @@ fun BakeryScreen(vm: GameViewModel, state: GameState) {
                 scroll.scrollTo((y - viewport / 2f).toInt().coerceAtLeast(0))
             }
             // Past the bottom of the map (tall screens) the cloud bank just carries on.
-            Box(Modifier.fillMaxSize().background(Color(0xFFE6EDF2)).verticalScroll(scroll)) {
+            Box(Modifier.fillMaxSize().background(Color(0xFFE6EDF2).night()).verticalScroll(scroll)) {
               Box(Modifier.fillMaxWidth().aspectRatio(map.w / map.h.toFloat()).clipToBounds()) {
                 androidx.compose.foundation.Image(img, contentDescription = "Map of Maple Lane",
                     modifier = Modifier.fillMaxWidth().aspectRatio(map.w / map.h.toFloat()))
@@ -181,7 +182,7 @@ private fun MapPin(loc: Story.Location, cx: androidx.compose.ui.unit.Dp, cy: and
         .clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box {
             Box(Modifier.size(56.dp).then(if (current) Modifier.bob(4f, 900) else Modifier).clip(androidx.compose.foundation.shape.CircleShape)
-                .background(Color.White).border(3.dp, if (current) Palette.Orange else Palette.Pink, androidx.compose.foundation.shape.CircleShape),
+                .background(Palette.Card).border(3.dp, if (current) Palette.Orange else Palette.Pink, androidx.compose.foundation.shape.CircleShape),
                 contentAlignment = Alignment.Center) { ItemArt(loc.icon, Modifier.size(36.dp)) }
             if (news) Badge("!", Modifier.align(Alignment.TopEnd), color = Palette.Ruby)
         }
@@ -281,7 +282,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.chapterPlace(vm: Game
     }
     item {
         when {
-            next != null -> Panel(Modifier.fillMaxWidth(), color = Color(0xFFFFF6D6)) {
+            next != null -> Panel(Modifier.fillMaxWidth(), color = Color(0xFFFFF6D6).night()) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     ItemArt(next.art, Modifier.size(64.dp).bob(3f))
                     Spacer(Modifier.width(10.dp))
@@ -339,7 +340,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.eventPlace(vm: GameVi
         }
     }
     item {
-        Panel(Modifier.fillMaxWidth(), color = Color(0xFFEAF5FF)) {
+        Panel(Modifier.fillMaxWidth(), color = Color(0xFFEAF5FF).night()) {
             Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (active) {
                     val title = nextMilestone?.let { ev.decor.getOrNull(it)?.first }

@@ -20,6 +20,16 @@
   "variant": "curly"
  },
  {
+  "file": "p_hair_back_short.webp",
+  "tint": "hair",
+  "variant": "short"
+ },
+ {
+  "file": "p_hair_back_swept.webp",
+  "tint": "hair",
+  "variant": "swept"
+ },
+ {
   "file": "p_body.webp",
   "tint": "",
   "variant": ""
@@ -33,6 +43,11 @@
   "file": "p_skin.webp",
   "tint": "skin",
   "variant": ""
+ },
+ {
+  "file": "p_beard.webp",
+  "tint": "hair",
+  "variant": "beard"
  },
  {
   "file": "p_hair_front_bob.webp",
@@ -53,6 +68,16 @@
   "file": "p_hair_front_curly.webp",
   "tint": "hair",
   "variant": "curly"
+ },
+ {
+  "file": "p_hair_front_short.webp",
+  "tint": "hair",
+  "variant": "short"
+ },
+ {
+  "file": "p_hair_front_swept.webp",
+  "tint": "hair",
+  "variant": "swept"
  },
  {
   "file": "p_face.webp",

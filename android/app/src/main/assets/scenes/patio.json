@@ -195,6 +195,30 @@
    "variant": "curly"
   },
   {
+   "id": "mandy_hair_back_short",
+   "file": "patio_mandy_hair_back_short.webp",
+   "x": 261,
+   "y": 656,
+   "w": 141,
+   "h": 87,
+   "z": 40,
+   "show": "always",
+   "tint": "hair",
+   "variant": "short"
+  },
+  {
+   "id": "mandy_hair_back_swept",
+   "file": "patio_mandy_hair_back_swept.webp",
+   "x": 258,
+   "y": 651,
+   "w": 147,
+   "h": 104,
+   "z": 40,
+   "show": "always",
+   "tint": "hair",
+   "variant": "swept"
+  },
+  {
    "id": "mandy_body",
    "file": "patio_mandy_body.webp",
    "x": 229,
@@ -243,6 +267,18 @@
    "variant": ""
   },
   {
+   "id": "mandy_beard",
+   "file": "patio_mandy_beard.webp",
+   "x": 279,
+   "y": 725,
+   "w": 105,
+   "h": 60,
+   "z": 40,
+   "show": "always",
+   "tint": "hair",
+   "variant": "beard"
+  },
+  {
    "id": "mandy_hair_front_bob",
    "file": "patio_mandy_hair_front_bob.webp",
    "x": 278,
@@ -289,6 +325,30 @@
    "show": "always",
    "tint": "hair",
    "variant": "curly"
+  },
+  {
+   "id": "mandy_hair_front_short",
+   "file": "patio_mandy_hair_front_short.webp",
+   "x": 282,
+   "y": 674,
+   "w": 101,
+   "h": 34,
+   "z": 40,
+   "show": "always",
+   "tint": "hair",
+   "variant": "short"
+  },
+  {
+   "id": "mandy_hair_front_swept",
+   "file": "patio_mandy_hair_front_swept.webp",
+   "x": 280,
+   "y": 661,
+   "w": 106,
+   "h": 50,
+   "z": 40,
+   "show": "always",
+   "tint": "hair",
+   "variant": "swept"
   },
   {
    "id": "mandy_face",

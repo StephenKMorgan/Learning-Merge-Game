@@ -1,5 +1,6 @@
 package com.surfswirl.bakery.ui.screens
 
+import com.surfswirl.bakery.ui.theme.night
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -102,7 +103,7 @@ fun GoalsScreen(vm: GameViewModel, state: GameState) {
                         val all = specials.all { it.id in state.dailyGoalsClaimed }
                         val bonusDone = "bonus" in state.dailyGoalsClaimed
                         Spacer(Modifier.height(4.dp))
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF3C4)).padding(8.dp),
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF3C4).night()).padding(8.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Text("Finish all three:", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                             when {
@@ -116,7 +117,7 @@ fun GoalsScreen(vm: GameViewModel, state: GameState) {
             }
             // Weekly mini-event
             item {
-                Panel(Modifier.fillMaxWidth(), color = Color(0xFFEAF5FF)) {
+                Panel(Modifier.fillMaxWidth(), color = Color(0xFFEAF5FF).night()) {
                     Column(Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             ItemArt(week.art, Modifier.size(52.dp).bob(3f)); Spacer(Modifier.width(10.dp))

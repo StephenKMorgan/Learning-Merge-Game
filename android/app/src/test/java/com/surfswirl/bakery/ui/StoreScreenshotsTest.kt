@@ -100,4 +100,22 @@ class StoreScreenshotsTest {
         rule.mainClock.advanceTimeBy(2000)
         rule.shot("store-4-shop")
     }
+
+    /** The same game in dark mode, with a bearded baker: board, goals, shop, settings and the customizer. */
+    @Test fun darkShots() {
+        rule.waitDesc("Dialogue")
+        val s = midGame(9)
+        load(s.copy(settings = s.settings.copy(darkMode = "on",
+            avatar = s.settings.avatar.copy(hairStyle = "short", beard = true, hair = 0xFF4A2C20, outfit = 0xFF7AA0FF, name = "Sam"))))
+        rule.mainClock.advanceTimeBy(4000)
+        rule.shot("dark-1-board")
+        rule.vm().go(Screen.GOALS); rule.waitText("Today's specials"); rule.shot("dark-2-goals")
+        rule.vm().go(Screen.SHOP); rule.waitText("Brain Shop"); rule.mainClock.advanceTimeBy(2000); rule.shot("dark-3-shop")
+        rule.vm().go(Screen.SETTINGS); rule.mainClock.advanceTimeBy(1000); rule.shot("dark-4-settings")
+        rule.runOnUiThread { rule.vm().pushDialog(com.surfswirl.bakery.ui.Dialog.Customize) }
+        rule.mainClock.advanceTimeBy(1500); rule.shot("dark-5-customize")
+        rule.runOnUiThread { rule.vm().closeDialog() }
+        rule.vm().go(Screen.BOARD); rule.vm().openPlace("bakery"); rule.waitText("Next task"); rule.mainClock.advanceTimeBy(2000)
+        rule.shot("dark-6-bakery")
+    }
 }

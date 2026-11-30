@@ -51,14 +51,18 @@ def cinnamon_roll(x, y, r, iced=True):
 # Mandy is drawn in parts so the app can recolour her (Settings -> Your baker). Tintable parts are drawn in
 # greys; the app multiplies them by the chosen colour. Order (back to front) matters.
 
-HAIR_STYLES = ["bob", "long", "ponytail", "curly"]
+HAIR_STYLES = ["bob", "long", "ponytail", "curly", "short", "swept"]
 # (part, tint, variant) back to front; variant "style" = one layer per hair style
 MANDY_PARTS = [("hair_back", "hair", "style"), ("body", "", ""), ("apron", "outfit", ""), ("hand", "skin", ""),
-               ("skin", "skin", ""), ("hair_front", "hair", "style"), ("face", "", ""), ("glasses", "", "glasses"), ("hat", "", "")]
+               ("skin", "skin", ""), ("beard", "hair", "beard"), ("hair_front", "hair", "style"), ("face", "", ""), ("glasses", "", "glasses"), ("hat", "", "")]
 # Default colours (what the greys are multiplied by unless she changes them)
 DEFAULT_TINT = {"hair": "#7a4630", "skin": "#ffd9bd", "outfit": "#ff8fb5"}
 
 def _hair_back(style, cx, cy, S):
+    if style == "short":    # close-cropped: a cap of hair hugging the top of the head
+        return f'<path d="M{cx - S(60)},{cy - S(2)} Q{cx - S(64)},{cy - S(64)} {cx},{cy - S(66)} Q{cx + S(64)},{cy - S(64)} {cx + S(60)},{cy - S(2)} Q{cx + S(56)},{cy - S(22)} {cx},{cy - S(26)} Q{cx - S(56)},{cy - S(22)} {cx - S(60)},{cy - S(2)} Z" fill="#e2e2e2"/>'
+    if style == "swept":    # a little longer on top, with sideburns
+        return (f'<path d="M{cx - S(62)},{cy + S(8)} Q{cx - S(68)},{cy - S(70)} {cx},{cy - S(72)} Q{cx + S(68)},{cy - S(70)} {cx + S(62)},{cy + S(8)} L{cx + S(54)},{cy + S(8)} Q{cx + S(50)},{cy - S(24)} {cx},{cy - S(28)} Q{cx - S(50)},{cy - S(24)} {cx - S(54)},{cy + S(8)} Z" fill="#e2e2e2"/>')
     if style == "long":
         return f'<path d="M{cx - S(70)},{cy - S(10)} Q{cx - S(72)},{cy - S(66)} {cx},{cy - S(66)} Q{cx + S(72)},{cy - S(66)} {cx + S(70)},{cy - S(10)} L{cx + S(78)},{cy + S(140)} Q{cx},{cy + S(160)} {cx - S(78)},{cy + S(140)} Z" fill="#e2e2e2"/>'
     if style == "ponytail":
@@ -71,6 +75,12 @@ def _hair_back(style, cx, cy, S):
     return f'<ellipse cx="{cx}" cy="{cy + S(10)}" rx="{S(68)}" ry="{S(66)}" fill="#e2e2e2"/>'   # bob
 
 def _hair_front(style, cx, cy, S):
+    if style == "short":
+        return f'<path d="M{cx - S(54)},{cy - S(22)} Q{cx - S(40)},{cy - S(58)} {cx + S(2)},{cy - S(56)} Q{cx + S(44)},{cy - S(58)} {cx + S(56)},{cy - S(22)} Q{cx + S(28)},{cy - S(38)} {cx + S(4)},{cy - S(36)} Q{cx - S(26)},{cy - S(40)} {cx - S(54)},{cy - S(22)} Z" fill="#ffffff"/>'
+    if style == "swept":    # side part with a quiff swept to one side
+        return (f'<path d="M{cx - S(56)},{cy - S(20)} Q{cx - S(52)},{cy - S(66)} {cx + S(6)},{cy - S(70)} Q{cx + S(58)},{cy - S(66)} {cx + S(60)},{cy - S(18)} '
+                f'Q{cx + S(40)},{cy - S(44)} {cx - S(10)},{cy - S(40)} Q{cx - S(36)},{cy - S(38)} {cx - S(56)},{cy - S(20)} Z" fill="#ffffff"/>'
+                f'<path d="M{cx - S(20)},{cy - S(62)} Q{cx + S(14)},{cy - S(56)} {cx + S(34)},{cy - S(40)}" stroke="#d8d8d8" stroke-width="{S(3)}" fill="none" stroke-linecap="round"/>')
     if style == "ponytail":
         return f'<path d="M{cx - S(56)},{cy - S(14)} Q{cx - S(50)},{cy - S(52)} {cx},{cy - S(50)} Q{cx + S(50)},{cy - S(52)} {cx + S(56)},{cy - S(14)} Q{cx + S(30)},{cy - S(30)} {cx},{cy - S(28)} Q{cx - S(30)},{cy - S(30)} {cx - S(56)},{cy - S(14)} Z" fill="#ffffff"/>'
     if style == "curly":
@@ -94,6 +104,11 @@ def mandy_part(part, cx, cy, s=1.0, wave=True, style="bob"):
         return f'<circle cx="{cx + S(142)}" cy="{cy + S(2)}" r="{S(20)}" fill="#f0f0f0"/>' if wave else ""
     if part == "skin":
         return f'<circle cx="{cx}" cy="{cy}" r="{S(58)}" fill="url(#skinGray)"/>'
+    if part == "beard":     # a trim beard along the jaw with a moustache, leaving the smile showing
+        return (f'<path fill-rule="evenodd" d="M{cx - S(57)},{cy + S(2)} Q{cx - S(52)},{cy + S(62)} {cx},{cy + S(66)} Q{cx + S(52)},{cy + S(62)} {cx + S(57)},{cy + S(2)} '
+                f'Q{cx + S(46)},{cy + S(26)} {cx + S(26)},{cy + S(24)} Q{cx},{cy + S(18)} {cx - S(26)},{cy + S(24)} Q{cx - S(46)},{cy + S(26)} {cx - S(57)},{cy + S(2)} Z '
+                f'M{cx - S(17)},{cy + S(32)} Q{cx},{cy + S(50)} {cx + S(17)},{cy + S(32)} Q{cx},{cy + S(28)} {cx - S(17)},{cy + S(32)} Z" fill="#e2e2e2"/>'
+                f'<path d="M{cx - S(24)},{cy + S(26)} Q{cx - S(12)},{cy + S(16)} {cx},{cy + S(22)} Q{cx + S(12)},{cy + S(16)} {cx + S(24)},{cy + S(26)} Q{cx},{cy + S(28)} {cx - S(24)},{cy + S(26)} Z" fill="#f2f2f2"/>')
     if part == "face":
         return (f'<ellipse cx="{cx - S(22)}" cy="{cy + S(4)}" rx="{S(6)}" ry="{S(8)}" fill="#3b2216"/>'
                 f'<ellipse cx="{cx + S(22)}" cy="{cy + S(4)}" rx="{S(6)}" ry="{S(8)}" fill="#3b2216"/>'
@@ -132,14 +147,14 @@ def mandy_layers(prefix, z, show, cx, cy, s=1.0, wave=True, legs_feet=None):
             body = mandy_part(part, cx, cy, s, wave, st or "bob")
             if not body: continue
             lid = f"{prefix}_{part}" + (f"_{st}" if st else "")
-            var = st if st else ("glasses" if variant == "glasses" else "")
+            var = st if st else (variant if variant in ("glasses", "beard") else "")
             filt = ' filter="url(#shadow)"' if part in ("hair_back", "body") else ""
             out.append((lid, z, show, f'<g{filt}>{body}</g>', tint, var))
     return out
 
 def mandy_bust(cx, cy, s=1.0, wave=True):
     """Full-colour Mandy (default look), for previews only."""
-    return "".join(mandy_part(p, cx, cy, s, wave) for p, _, v in MANDY_PARTS if v != "glasses")
+    return "".join(mandy_part(p, cx, cy, s, wave) for p, _, v in MANDY_PARTS if v not in ("glasses", "beard"))
 
 def mandy_standing(cx, feet, s=1.0):
     return mandy_legs(cx, feet, s) + mandy_bust(cx, feet - s * 420 + s * 120, s)

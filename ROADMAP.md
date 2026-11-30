@@ -82,3 +82,5 @@ Check how far she is on the map before each release to tune costs.
   with chapters (the packing boxes were gone fast). All in 1.3.0.
 - 2026-11 (1.3.0 testing): map felt kiddie/sparse with odd cloud blobs → detailed storybook map, merged fog of war,
   layout checker, animations, seasons and time of day, a harbour pin for a future ferry to a new map.
+- 2026-11 (after 1.3.0): gift boxes felt worthless (now sure treats + order helper + surprise), wanted a male option
+  in the character creator (short hair, beard) and dark mode. Ready for 1.3.1.

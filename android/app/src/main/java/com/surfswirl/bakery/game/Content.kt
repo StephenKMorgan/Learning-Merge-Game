@@ -202,5 +202,12 @@ object Content {
     }
 
     /** Items that come out of a gift box of the given level. */
-    fun chestSize(level: Int) = intArrayOf(3, 5, 8)[(level - 1).coerceIn(0, 2)]
+    fun chestSize(level: Int) = intArrayOf(4, 6, 9)[(level - 1).coerceIn(0, 2)]
+
+    /** What every gift box of this level is sure to hold, before the surprises: real treats, not crumbs. */
+    fun chestSure(level: Int) = when (level) {
+        1 -> listOf("coins:2", "energy:2")                     // 15 coins, 15 energy
+        2 -> listOf("rubies:2", "coins:3", "energy:2")         // 3 rubies, 40 coins, 15 energy
+        else -> listOf("rubies:3", "coins:4", "energy:3")      // 8 rubies, 100 coins, 40 energy
+    }
 }

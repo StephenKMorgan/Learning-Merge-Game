@@ -92,6 +92,8 @@ data class Settings(
     /** "auto" follows the current seasonal event, or a theme id. */
     val theme: String = "auto",
     val music: Boolean = true,
+    /** "auto" follows the phone, "on" or "off". */
+    val darkMode: String = "auto",
     /** The baker's look (hair, skin, outfit, glasses). */
     val avatar: Avatar = Avatar(),
 )

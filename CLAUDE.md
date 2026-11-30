@@ -30,6 +30,8 @@ fully offline. In-game "purchases" are paid with brain puzzles instead of money.
   multiplied by her chosen colour) and `variant` (hair style or "glasses"). Her portrait is built the same way from
   `assets/items/mandy/parts.json` (`MandyAvatar`; `ItemArt("mandy_face")` uses it). In scene files always add her
   with `mandy_layers(...)` / `mandy_standing_layers(...)`, never a single flat image.
+  Hair styles include short ones ("short", "swept") and there is a `beard` part (variant "beard", tinted like hair),
+  so the baker can be a man too; story text talks to "you" and never uses "she" for the baker, keep it that way.
   Her name is customizable too (`Avatar.name`): keep writing "Mandy" in story text; dialogue swaps in her chosen
   name (`Avatar.personalize`).
 - `tools/` — `prepare_art.py` (downloads Fluent emoji + converts to WebP), `make_cinnamon_art.py`,
@@ -56,6 +58,14 @@ fully offline. In-game "purchases" are paid with brain puzzles instead of money.
 - **Goals** (`game/Goals.kt`, Goals screen): 3 daily specials (progress = counters minus `dayStart`) + a bonus,
   and a weekly themed mini-event (orders = points, theme orders double, 5 milestones, resets Monday).
 - **Time-released chapters**: `Chapter.opens` (a date) keeps a shipped chapter closed until that day.
+
+- **Dark mode** (Settings → Dark mode: like my phone / light / dark; `Settings.darkMode`): `Palette.Cocoa`,
+  `CocoaSoft`, `Cream`, `Card` (white tiles) and `Edge` (white borders) switch with the mode; `Palette.Ink` stays dark
+  (outlines, shadows). Light background colours go through `.night()` (and `Panel` applies it), theme backgrounds and
+  board tiles are darkened in `Theme.colors()`. New UI: use these instead of `Color.White` / light literals.
+  `StoreScreenshotsTest.darkShots` renders dark screenshots.
+- **Gift boxes** (`chest:1-3`): 4/6/9 items; sure treats first (`Content.chestSure`), then an item an order wants
+  (`Engine.orderHelper`), then surprises a few levels up her chains.
 
 ## Save compatibility (most important rule)
 
