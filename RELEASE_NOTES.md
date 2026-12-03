@@ -1,4 +1,10 @@
-Fly to the North Pole! ✈️🎅
+Fly to the North Pole! ✈️🎅 (1.3.3: polish from testing)
+
+- New North Pole items that make sense when you merge them: wheels → toy car → toy train → gifts → Santa's sack, peppermint
+  cookies → cookie stack → plate for Santa, and jingle bells → harness → Santa's sleigh team
+- North Pole orders pay Holiday Cheer and XP (no coins up there), and the top bar shows your Cheer while you're away
+- A Keepsake Case now stands in the bakery under the window: your cookies sit on its shelves, tap it to look closer
+- Surf now rides inside the seaplane's cockpit instead of on the wing
 
 - A brand-new trip: Walt's seaplane leaves from Maple Bay Harbour for Santa's workshop (opens Dec 15, or as soon as you've decorated Grandma June's whole cottage)
 - Its own board with three new generators: the elves' Toy Bench, Mrs. Claus's Oven (peppermint cookies!) and the Reindeer Barn

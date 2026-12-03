@@ -99,6 +99,72 @@
    "variant": ""
   },
   {
+   "id": "keepsakes",
+   "file": "inside_keepsakes.webp",
+   "x": 94,
+   "y": 538,
+   "w": 277,
+   "h": 200,
+   "z": 13,
+   "show": "always",
+   "tint": "",
+   "variant": "",
+   "slots": [
+    [
+     158,
+     605,
+     40
+    ],
+    [
+     208,
+     605,
+     40
+    ],
+    [
+     258,
+     605,
+     40
+    ],
+    [
+     308,
+     605,
+     40
+    ],
+    [
+     158,
+     662,
+     40
+    ],
+    [
+     208,
+     662,
+     40
+    ],
+    [
+     258,
+     662,
+     40
+    ],
+    [
+     308,
+     662,
+     40
+    ]
+   ]
+  },
+  {
+   "id": "keepsakes_glass",
+   "file": "inside_keepsakes_glass.webp",
+   "x": 102,
+   "y": 528,
+   "w": 261,
+   "h": 169,
+   "z": 14,
+   "show": "always",
+   "tint": "",
+   "variant": ""
+  },
+  {
    "id": "lights",
    "file": "inside_lights.webp",
    "x": 136,

@@ -268,6 +268,33 @@ def dust():
     papers = '<path d="M300,700 l30,-10 l14,24 l-26,14 Z" fill="#efe6d8"/><path d="M820,790 l26,4 l-6,26 l-24,-6 Z" fill="#e6dccb"/>'
     return f'<rect width="{W}" height="{H}" fill="#6b5b4b" opacity="0.22"/>{piles}{papers}{web(0, 50, 1)}{web(W, 50, -1)}{specks}'
 
+# The keepsake case under the window: the app draws earned keepsake cookies on its shelves (KEEPSAKE_SLOTS, scene px
+# at SCALE 1.25 are worked out in make_scenes) between the back ("keepsakes") and the glass ("keepsakes_glass").
+KEEPSAKE_SLOTS = [(x - 24, y, 32) for y in (484, 530) for x in (150, 190, 230, 270)]
+
+def keepsake_case_back():
+    shelves = "".join(f'<rect x="130" y="{y}" width="160" height="7" rx="2" fill="url(#wood)"/>' for y in (502, 548))
+    return f'''
+    <g filter="url(#shadow)" transform="translate(-24,0)">
+      <rect x="114" y="440" width="192" height="122" rx="10" fill="url(#wood)"/>
+      <rect x="126" y="456" width="168" height="98" rx="6" fill="#f7d9e3"/>
+      <rect x="126" y="456" width="168" height="98" rx="6" fill="#c98aa0" opacity="0.25"/>
+      {shelves}
+      <rect x="122" y="560" width="10" height="10" rx="2" fill="#7a4a2c"/><rect x="288" y="560" width="10" height="10" rx="2" fill="#7a4a2c"/>
+    </g>'''
+
+def keepsake_case_glass():
+    return '''
+    <g transform="translate(-24,0)">
+      <rect x="126" y="456" width="168" height="98" rx="6" fill="url(#glass)" stroke="#ffffff" stroke-width="3" opacity="0.8"/>
+      <line x1="140" y1="462" x2="164" y2="540" stroke="#ffffff" stroke-width="5" opacity="0.5"/>
+      <line x1="210" y1="456" x2="210" y2="554" stroke="#b07a52" stroke-width="4"/>
+      <circle cx="203" cy="506" r="3" fill="url(#brass)"/><circle cx="217" cy="506" r="3" fill="url(#brass)"/>
+      <rect x="108" y="432" width="204" height="14" rx="7" fill="url(#wood)"/>
+      <rect x="170" y="424" width="80" height="18" rx="5" fill="url(#brass)"/>
+      <text x="210" y="437" font-family="Fredoka, Arial" font-weight="700" font-size="11" fill="#6b3f12" text-anchor="middle">KEEPSAKES</text>
+    </g>'''
+
 def layers():
     """(id, z, show, svg body). show: "always", "done:<task>" or "undone:<task>"."""
     return [
@@ -279,6 +306,8 @@ def layers():
         ("picture", 10, "done:c1_picture", picture()),
         ("clock", 10, "done:c1_clock", clock()),
         ("broom", 12, "done:c1_sweep", broom()),
+        ("keepsakes", 13, "always", keepsake_case_back()),
+        ("keepsakes_glass", 14, "always", keepsake_case_glass()),
         ("lights", 15, "done:c1_lights", lights()),
         *mandy_layers("mandy", 20, "always", 625, 352, 0.74, wave=False),
         ("counter", 30, "always", counter()),

@@ -229,7 +229,7 @@ fun LocationCard(vm: GameViewModel, state: GameState, id: String) {
         Spacer(Modifier.height(8.dp))
         Trips.tripFrom(loc.id)?.let { TripDeparture(vm, state, it) }
         if (loc.id == "bakery") Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics { contentDescription = "Keepsake case" }
-            .clickable { vm.pushDialog(Dialog.Keepsakes) }, color = Color(0xFFFFF6D6).night()) {
+            .clickable { vm.pushDialogFront(Dialog.Keepsakes) }, color = Color(0xFFFFF6D6).night()) {
             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 ItemArt(state.keepsakes.maxOrNull()?.let { Keepsakes.parse(it)?.first }?.let { Keepsakes.def(it)?.art } ?: "cookie", Modifier.size(42.dp))
                 Spacer(Modifier.width(8.dp))

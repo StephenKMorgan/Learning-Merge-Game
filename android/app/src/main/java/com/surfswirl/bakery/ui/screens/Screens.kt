@@ -97,7 +97,10 @@ fun ScreenHeader(vm: GameViewModel, state: GameState, title: String, back: Scree
         }
         Spacer(Modifier.width(8.dp))
         OutlinedText(title, 24, modifier = Modifier.weight(1f), align = TextAlign.Start, outline = Palette.Ink)
-        CurrencyPill("coin", "${state.coins}", Palette.Coin, Modifier.width(92.dp))
+        val trip = com.surfswirl.bakery.game.Trips.byId(state.at)
+        if (trip != null) CurrencyPill(trip.currencyArt, "${com.surfswirl.bakery.game.Trips.cheer(state, trip.id)}", Palette.Ruby, Modifier.width(92.dp),
+            desc = "${trip.currency} ${com.surfswirl.bakery.game.Trips.cheer(state, trip.id)}")
+        else CurrencyPill("coin", "${state.coins}", Palette.Coin, Modifier.width(92.dp))
         CurrencyPill("gem_stone", "${state.rubies}", Palette.Ruby, Modifier.width(80.dp))
     }
 }

@@ -227,9 +227,11 @@ private fun OrderCard(vm: GameViewModel, state: GameState, o: Order) {
                     ItemArt(com.surfswirl.bakery.game.Trips.byId(state.at)?.currencyArt ?: "christmas_tree", Modifier.size(20.dp)); Text(" ${o.cheer}", style = MaterialTheme.typography.titleSmall)
                     Spacer(Modifier.width(8.dp))
                 }
-                ItemArt("coin", Modifier.size(20.dp)); Text(" ${o.coins}", style = MaterialTheme.typography.titleSmall)
-                if (o.cheer == 0) {
-                    Spacer(Modifier.width(8.dp))
+                if (o.coins > 0) {
+                    ItemArt("coin", Modifier.size(20.dp)); Text(" ${o.coins}", style = MaterialTheme.typography.titleSmall)
+                }
+                if (o.cheer > 0 || o.coins == 0) {
+                    if (o.coins > 0) Spacer(Modifier.width(8.dp))
                     ItemArt("glowing_star", Modifier.size(18.dp)); Text(" ${o.xp}", style = MaterialTheme.typography.titleSmall)
                 }
             }

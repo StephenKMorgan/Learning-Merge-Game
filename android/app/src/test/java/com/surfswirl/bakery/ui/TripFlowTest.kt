@@ -135,9 +135,19 @@ class TripFlowTest {
         rule.mainClock.advanceTimeBy(3500)
         closeAll()
         assertEquals("", rule.vm().state.value.at)
-        rule.vm().pushDialog(Dialog.Keepsakes)
+        // The case opens from the bakery's card (on top of the card, not behind it)
+        rule.vm().go(Screen.BAKERY)
+        rule.tapDesc("Location Surf & Swirl Bakery")
+        rule.waitDesc("Keepsake case")
+        rule.tapDesc("Keepsake case")
         rule.waitText("collected")
         rule.mainClock.advanceTimeBy(1000)
         rule.shot("trip-13-keepsake-case")
+        closeAll()
+        // ...and the case stands in the bakery itself, with the cookies on its shelves
+        rule.vm().openPlace("bakery")
+        rule.waitDesc("Scene inside")
+        rule.mainClock.advanceTimeBy(1500)
+        rule.shot("trip-14-bakery-case")
     }
 }

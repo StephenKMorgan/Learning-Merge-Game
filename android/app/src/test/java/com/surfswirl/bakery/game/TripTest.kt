@@ -63,6 +63,8 @@ class TripTest {
         for (o in s.orders) {
             assertTrue(o.customer in np.customers)
             assertTrue(o.cheer > 0)
+            assertEquals(0, o.coins)  // trips pay cheer and XP, never coins
+            assertTrue(o.xp > 0)
             assertTrue(o.wants.all { Content.boardOf(it) == "northpole" })
         }
         // Fly home and back: both boards exactly as they were

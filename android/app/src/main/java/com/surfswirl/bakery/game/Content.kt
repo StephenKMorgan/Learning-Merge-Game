@@ -98,14 +98,14 @@ object Content {
             "Magic Wand" to "magic_wand", "Moon Cake" to "moon_cake"), 0xFF9B59FF, event = "spooky"),
 
         // Trip chains: only on a trip's board (see Trips.kt).
-        ChainDef("toyshop", "Toy Workshop", listOf("Wood Block" to "wood", "Toy Hammer" to "hammer", "Toy Drum" to "drum",
-            "Kite" to "kite", "Nesting Dolls" to "nesting_dolls", "Toy Train" to "locomotive", "Rocking Horse" to "carousel_horse"),
+        ChainDef("toyshop", "Toy Bench", listOf("Wood Block" to "wood", "Wooden Wheels" to "np_wheels", "Toy Car" to "np_toy_car",
+            "Toy Train" to "locomotive", "Wrapped Gift" to "wrapped_gift", "Gift Pile" to "np_gift_stack", "Santa's Toy Sack" to "np_toy_sack"),
             0xFFD9483B, trip = "northpole"),
         ChainDef("peppermint", "Peppermint Kitchen", listOf("Mint Leaf" to "herb", "Peppermint Swirl" to "peppermint",
-            "Candy Cane" to "candy_cane", "Peppermint Cookie" to "peppermint_cookie", "Peppermint Cocoa" to "peppermint_cocoa",
+            "Candy Cane" to "candy_cane", "Peppermint Cookie" to "peppermint_cookie", "Cookie Stack" to "np_cookie_stack",
             "Plate for Santa" to "peppermint_plate", "Mrs. Claus's Cookie Tin" to "cookie_tin"), 0xFFFF5A6E, trip = "northpole"),
-        ChainDef("reindeer", "Reindeer Stables", listOf("Carrot" to "carrot", "Corn Cob" to "ear_of_corn", "Crisp Apple" to "green_apple",
-            "Sleigh Bell" to "bell", "Cozy Scarf" to "scarf", "Flying Goggles" to "goggles", "Racing Sled" to "sled"),
+        ChainDef("reindeer", "Sleigh Gear", listOf("Jingle Bell" to "bell", "Bell Pair" to "np_bells", "Bell Strap" to "np_bell_strap",
+            "Jingle Collar" to "np_harness", "Santa's Sleigh" to "np_sleigh", "Loaded Sleigh" to "np_sleigh_ready", "Sleigh Team" to "np_sleigh_team"),
             0xFF2FA36B, trip = "northpole"),
     )
 
@@ -132,8 +132,8 @@ object Content {
             "The elves' toy bench. Tap for toy parts.", trip = "northpole"),
         GeneratorDef("np_oven", "Mrs. Claus's Oven", "mrs_claus", listOf("peppermint" to 100), 24, 20, 1,
             "Mrs. Claus's kitchen. Tap for peppermint treats.", trip = "northpole"),
-        GeneratorDef("np_barn", "Reindeer Barn", "deer", listOf("reindeer" to 85, "coins" to 15), 20, 25, 1,
-            "The reindeer barn. Tap for snacks and flying gear (reindeer find coins in the snow too).", trip = "northpole"),
+        GeneratorDef("np_barn", "Reindeer Barn", "deer", listOf("reindeer" to 100), 24, 20, 1,
+            "The reindeer barn. Tap for sleigh bells and harness to get the sleigh ready.", trip = "northpole"),
     )
     private val genMap = generators.associateBy { it.id }
     fun generator(id: String): GeneratorDef? = genMap[id] ?: Events.byId(id.removePrefix("event_"))?.generator

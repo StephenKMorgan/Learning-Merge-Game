@@ -125,9 +125,7 @@ fun TripCheerBar(state: GameState, t: TripDef) {
     val done = t.chapters.sumOf { c -> c.tasks.count { it.id in state.tasksDone } }
     val total = t.chapters.sumOf { it.tasks.size }
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        ItemArt(t.currencyArt, Modifier.size(30.dp))
-        Text(" ${Trips.cheer(state, t.id)} ${t.currency}", style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.width(12.dp))
+        Text("Jobs done ", style = MaterialTheme.typography.titleSmall)
         ProgressBar(done / total.toFloat(), Modifier.weight(1f), Palette.Ruby, 14.dp, "$done / $total")
     }
 }
@@ -287,9 +285,14 @@ fun FlightOverlay(vm: GameViewModel, ui: Ui) {
             if (north) MapSnow(Modifier.fillMaxSize())
             val px = w * (-0.25f + p * 1.3f)
             val py = h * 0.42f + (kotlin.math.sin(p * 9f) * 10f).dp
-            ItemArt(t?.vehicleArt ?: Trips.byId(vm.state.value.parked.keys.firstOrNull { it != Trips.HOME } ?: "")?.vehicleArt ?: "small_airplane",
-                Modifier.offset(px, py).size(120.dp).graphicsLayer { scaleX = if (north) 1f else 1f; rotationZ = kotlin.math.sin(p * 9f) * 4f })
-            ItemArt("surf_face", Modifier.offset(px + 10.dp, py - 18.dp).size(40.dp))
+            // Surf rides in the open cockpit: drawn first, so the plane's body hides the bottom of his head
+            val plane = 140.dp
+            Box(Modifier.offset(px, py).size(plane).graphicsLayer { rotationZ = kotlin.math.sin(p * 9f) * 4f }) {
+                ItemArt("surf_face", Modifier.offset(plane * 0.5f - plane * 0.14f, plane * 0.35f - plane * 0.14f).size(plane * 0.28f)
+                    .graphicsLayer { rotationZ = kotlin.math.sin(p * 23f) * 6f })
+                ItemArt(t?.vehicleArt ?: Trips.byId(vm.state.value.parked.keys.firstOrNull { it != Trips.HOME } ?: "")?.vehicleArt ?: "seaplane",
+                    Modifier.fillMaxSize())
+            }
             Column(Modifier.fillMaxWidth().padding(top = h * 0.7f), horizontalAlignment = Alignment.CenterHorizontally) {
                 OutlinedText(if (north) "Flying to ${t?.name ?: "somewhere new"}…" else "Flying home to Maple Lane…", 24, outline = Palette.BlueDark)
             }

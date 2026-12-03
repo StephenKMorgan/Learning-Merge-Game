@@ -66,7 +66,7 @@ object Trips {
     const val HOME = "home"
 
     val northPole: TripDef = TripDef(
-        id = "northpole", name = "The North Pole", from = "harbor", vehicle = "Seaplane", vehicleArt = "small_airplane",
+        id = "northpole", name = "The North Pole", from = "harbor", vehicle = "Seaplane", vehicleArt = "seaplane",
         blurb = "Santa's workshop is behind on everything. Walt's seaplane can get you there.",
         opens = LocalDate.of(2026, 12, 15),
         openEarly = { s -> Events.byId("frosty")!!.let { ev -> s.eventId == ev.id && ev.milestones.indices.all { it in s.eventClaimed } } },
@@ -353,8 +353,8 @@ object Trips {
         }
         val levels = wants.sumOf { Content.level(it) }
         val line = t.orderLines.random(rnd).format(Content.name(wants[0])).replaceFirstChar { it.uppercase() }
-        return Order(s.nextUid + rnd.nextLong(1_000_000), who, wants, coins = wants.sumOf { Content.value(it) } / 2 + 5,
-            xp = levels + 1, pts = maxOf(1, levels / 2), line = line, cheer = 2 * levels + 2)
+        return Order(s.nextUid + rnd.nextLong(1_000_000), who, wants, coins = 0,
+            xp = 2 * levels + 2, pts = maxOf(1, levels / 2), line = line, cheer = 2 * levels + 2)
     }
 }
 

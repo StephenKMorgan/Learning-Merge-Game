@@ -51,4 +51,7 @@ if __name__ == "__main__":
     pep = os.path.join(cache, "peppermint"); os.makedirs(pep, exist_ok=True)
     subprocess.check_call([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_peppermint_art.py"), pep])
     for f in os.listdir(pep): webp(os.path.join(pep, f), os.path.join(OUT, f[:-4] + ".webp"))
+    npa = os.path.join(cache, "northpole"); os.makedirs(npa, exist_ok=True)
+    subprocess.check_call([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_northpole_art.py"), npa])
+    for f in os.listdir(npa): webp(os.path.join(npa, f), os.path.join(OUT, f[:-4] + ".webp"))
     print(len(os.listdir(OUT)), "images in", OUT)

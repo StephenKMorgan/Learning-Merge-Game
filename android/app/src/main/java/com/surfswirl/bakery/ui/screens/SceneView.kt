@@ -1,5 +1,6 @@
 package com.surfswirl.bakery.ui.screens
 
+import com.surfswirl.bakery.ui.components.ItemArt
 import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -58,6 +59,8 @@ data class SceneLayer(
     val tint: String = "",
     /** A hair style id or "glasses": only shown when the baker's look uses it. */
     val variant: String = "",
+    /** Spots [cx, cy, size] (scene px) where the app draws keepsake cookies on this layer's shelves. */
+    val slots: List<List<Int>> = emptyList(),
 ) {
     /** "always", "done:<task>", "undone:<task>", or several joined with "&" (all must hold). */
     fun visible(done: Set<String>, avatar: com.surfswirl.bakery.game.Avatar = com.surfswirl.bakery.game.Avatar()) = avatar.shows(variant) &&
@@ -70,6 +73,9 @@ data class SceneLayer(
     /** The task this layer shows off once done (its first "done:" condition). */
     val task get() = show.split('&').firstOrNull { it.startsWith("done:") }?.removePrefix("done:")
 }
+
+/** The arts of the keepsake cookies earned (newest last), drawn in any layer with `slots`. */
+val LocalKeepsakeArt = androidx.compose.runtime.staticCompositionLocalOf { emptyList<String>() }
 
 @Serializable
 data class SceneDef(val w: Int, val h: Int, val layers: List<SceneLayer>)
@@ -151,6 +157,14 @@ fun SceneView(scene: String, done: Set<String>, nextTask: String?, onTapLayer: (
                                 if (character) translationY = (if (isSurf) surfBob else mandyBob) * this.density
                             }
                             )
+                }
+                if (layer.slots.isNotEmpty()) {
+                    val arts = LocalKeepsakeArt.current.takeLast(layer.slots.size)
+                    arts.forEachIndexed { i, art ->
+                        val (cx, cy, sz) = layer.slots[i]
+                        ItemArt(art, Modifier.offset { IntOffset(((cx - sz / 2f) * k).toInt(), ((cy - sz / 2f) * k).toInt()) }
+                            .size(with(dens) { (sz * k).toDp() }).graphicsLayer { alpha = a.coerceIn(0f, 1f) })
+                    }
                 }
             }
         }

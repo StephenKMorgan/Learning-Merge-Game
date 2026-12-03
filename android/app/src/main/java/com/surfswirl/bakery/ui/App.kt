@@ -91,7 +91,7 @@ fun App(vm: GameViewModel) {
                     particles.flyTo(art, c.x, c.y, to.x, to.y, count = (f.amount / 5).coerceIn(3, 8))
                 }
                 is Fx.OrderDone -> {
-                    particles.flyTo("coin", widthPx / 2, geo.boardOrigin.y - 60f, geo.coins.x, geo.coins.y, 8)
+                    particles.flyTo(com.surfswirl.bakery.game.Trips.byId(state.at)?.currencyArt ?: "coin", widthPx / 2, geo.boardOrigin.y - 60f, geo.coins.x, geo.coins.y, 8)
                     particles.flyTo("glowing_star", widthPx / 2, geo.boardOrigin.y - 60f, geo.xp.x, geo.xp.y, 3)
                 }
                 is Fx.LevelUp, is Fx.Granted -> particles.confetti(widthPx)
@@ -100,9 +100,14 @@ fun App(vm: GameViewModel) {
         }
     }
 
+    val keepsakeArt = remember(state.keepsakes) {
+        state.keepsakes.mapNotNull { id -> com.surfswirl.bakery.game.Keepsakes.parse(id)?.let { (k, y) -> com.surfswirl.bakery.game.Keepsakes.def(k)?.let { y to it } } }
+            .sortedWith(compareBy({ it.first }, { com.surfswirl.bakery.game.Keepsakes.kinds.indexOf(it.second) })).map { it.second.art }
+    }
     val names = remember(state.names) { { text: String -> com.surfswirl.bakery.game.Trips.personalize(state, text) } }
     androidx.compose.runtime.CompositionLocalProvider(com.surfswirl.bakery.ui.theme.LocalAvatar provides state.settings.avatar,
-        com.surfswirl.bakery.ui.screens.LocalNames provides names) {
+        com.surfswirl.bakery.ui.screens.LocalNames provides names,
+        com.surfswirl.bakery.ui.screens.LocalKeepsakeArt provides keepsakeArt) {
     val dark = when (state.settings.darkMode) { "on" -> true; "off" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
     BakeryTheme(theme, dark) {
         val c = LocalGameColors.current

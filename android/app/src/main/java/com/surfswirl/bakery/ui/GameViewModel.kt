@@ -497,6 +497,7 @@ class GameViewModel(
         sfx?.play(Sound.TAP)
         when {
             layer.id.startsWith("surf") -> { woof(); pushDialogFront(Dialog.Talk(listOf(com.surfswirl.bakery.game.Line("surf", surfLines.random(rnd))))) }
+            layer.id.startsWith("keepsakes") -> pushDialogFront(Dialog.Keepsakes)
             layer.id.startsWith("mandy") -> pushDialogFront(Dialog.Talk(listOf(com.surfswirl.bakery.game.Line("mandy", mandyLines.random(rnd)))))
             layer.task != null -> {
                 val id = layer.task!!

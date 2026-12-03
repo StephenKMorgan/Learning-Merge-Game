@@ -75,6 +75,11 @@ fully offline. In-game "purchases" are paid with brain puzzles instead of money.
   ("{reindeer}" in story text, `Trips.personalize`).
 - **Keepsake Case** (`Keepsakes` in Trips.kt, bakery location card): a cookie per finished event (every milestone claimed) or trip,
   id `<kind>_<year>`, art `keepsake_<kind>` (`tools/make_peppermint_art.py`). New events: add a `Keepsakes.Def` and its art.
+  The case also stands in the bakery scene (`inside.py` layers `keepsakes`/`keepsakes_glass`): a layer's `slots` in the scene
+  json are spots where `SceneView` draws the earned cookies (`LocalKeepsakeArt`); tapping it opens the case.
+- North Pole item art (chains in `Content.kt`, the seaplane with Surf's cockpit spot) is drawn in `tools/make_northpole_art.py`;
+  `docs/northpole-merge-paths.png` shows the three chains. Trip orders pay cheer + XP, never coins; on a trip, headers show
+  the trip currency instead of coins.
 - Scene layers can combine conditions: `show = "done:a&undone:b"`.
 - **Gift boxes** (`chest:1-3`): 4/6/9 items; sure treats first (`Content.chestSure`), then an item an order wants
   (`Engine.orderHelper`), then surprises a few levels up her chains.

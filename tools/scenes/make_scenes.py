@@ -48,7 +48,10 @@ def build(name, layers, preview_dir=None):
             crop = im.crop(box)
             fname = f"{name}_{lid}.webp"
             crop.save(os.path.join(OUT, fname), "WEBP", quality=90, method=6)
-            meta.append({"id": lid, "file": fname, "x": box[0], "y": box[1], "w": crop.width, "h": crop.height, "z": z, "show": show, "tint": tnt, "variant": var})
+            m = {"id": lid, "file": fname, "x": box[0], "y": box[1], "w": crop.width, "h": crop.height, "z": z, "show": show, "tint": tnt, "variant": var}
+            if lid == "keepsakes" and name == "inside":  # shelf spots for the keepsake cookies the app draws
+                m["slots"] = [[round(x * SCALE), round(y * SCALE), round(sz * SCALE)] for (x, y, sz) in inside.KEEPSAKE_SLOTS]
+            meta.append(m)
         json.dump({"w": w, "h": h, "layers": meta}, open(os.path.join(OUT, f"{name}.json"), "w"), indent=1)
         if preview_dir:
             for label, done in [("before", False), ("after", True)]:
@@ -57,13 +60,19 @@ def build(name, layers, preview_dir=None):
                     vis = all(c == "always" or (c.startswith("done:") and done) or (c.startswith("undone:") and not done) for c in show.split("&"))
                     if vis and default_visible(var):
                         canvas.alpha_composite(tint(full[lid], DEFAULT_TINT[tnt]) if tnt else full[lid])
+                        if lid == "keepsakes" and name == "inside":  # preview with a few cookies on the shelves
+                            for i, (x, y, sz) in enumerate(inside.KEEPSAKE_SLOTS[:3]):
+                                ck = Image.open(os.path.join(ITEMS, ["keepsake_frosty.webp", "keepsake_northpole.webp", "keepsake_spooky.webp"][i])).convert("RGBA")
+                                ck = ck.resize((round(sz * SCALE), round(sz * SCALE)))
+                                canvas.alpha_composite(ck, (round((x - sz / 2) * SCALE), round((y - sz / 2) * SCALE)))
                 canvas.convert("RGB").save(os.path.join(preview_dir, f"scene_{name}_{label}.png"))
     print(name, len(layers), "layers")
 
 if __name__ == "__main__":
     prev = sys.argv[1] if len(sys.argv) > 1 else None
     if len(sys.argv) > 2:  # just these scenes: make_scenes.py <preview_dir> np_workshop np_kitchen
-        for name in sys.argv[2:]: build(name, northpole.SCENES[name](), prev)
+        town = {"inside": inside.layers, "patio": patio.layers, "kitchen": kitchen.layers, "cottage": cottage.layers}
+        for name in sys.argv[2:]: build(name, {**town, **northpole.SCENES}[name](), prev)
         sys.exit(0)
     build("inside", inside.layers(), prev)
     build("patio", patio.layers(), prev)
