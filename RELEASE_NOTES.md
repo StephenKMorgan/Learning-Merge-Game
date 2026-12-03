@@ -5,6 +5,9 @@ Fly to the North Pole! ✈️🎅 (1.3.3: polish from testing)
 - North Pole orders pay Holiday Cheer and XP (no coins up there), and the top bar shows your Cheer while you're away
 - A Keepsake Case now stands in the bakery under the window: your cookies sit on its shelves, tap it to look closer
 - Surf now rides inside the seaplane's cockpit instead of on the wing
+- A real mint sprig for Mrs. Claus's peppermint treats
+- Finished every North Pole job? Tinsel's Toy Shop opens on the island: trade Holiday Cheer for coins, gems, energy and gift boxes
+  (any Cheer left when the North Pole closes turns into coins)
 
 - A brand-new trip: Walt's seaplane leaves from Maple Bay Harbour for Santa's workshop (opens Dec 15, or as soon as you've decorated Grandma June's whole cottage)
 - Its own board with three new generators: the elves' Toy Bench, Mrs. Claus's Oven (peppermint cookies!) and the Reindeer Barn

@@ -129,6 +129,19 @@ class TripFlowTest {
         rule.shot("trip-12-launch-done")
         assertTrue("northpole_2026" in rule.vm().state.value.keepsakes)
 
+        // Everything done: Tinsel's toy shop opens on the map (cheer for coins and gems)
+        rule.vm().go(Screen.BAKERY)
+        rule.tapDesc("Location Tinsel's Toy Shop")
+        rule.finishDialogue()
+        rule.waitDesc("Buy Pocket of Coins")
+        rule.mainClock.advanceTimeBy(1000)
+        rule.shot("trip-12b-toy-shop")
+        val coins = rule.vm().state.value.coins
+        rule.tapDesc("Buy Pocket of Coins")
+        rule.waitText("Pocket of Coins")
+        assertEquals(coins + 150, rule.vm().state.value.coins)
+        closeAll()
+
         // Fly home from the dock; the bakery board is just as it was
         rule.vm().go(Screen.BAKERY)
         rule.tapDesc("Location Fly home")

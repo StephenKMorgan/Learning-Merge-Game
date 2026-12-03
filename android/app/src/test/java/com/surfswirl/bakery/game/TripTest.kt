@@ -122,6 +122,31 @@ class TripTest {
             r.parked[Trips.HOME]!!.board.mapNotNull { it.item }.count { it == "gen:event_frosty" })
     }
 
+    @Test fun shopOpensWhenEverythingIsDone() {
+        var s = arrived().let { it.copy(trips = mapOf("northpole" to TripState(true, 100_000))) }
+        assertFalse(Trips.shopOpen(np, s))
+        assertEquals(s, Trips.buy(s, "northpole", "coins_s").state)
+        while (true) { val t = Trips.nextTask(np, s.tasksDone) ?: break; s = Trips.completeTask(s, t.id, dec16).state }
+        assertTrue(Trips.shopOpen(np, s))
+        s = s.copy(trips = mapOf("northpole" to TripState(true, 200)))
+        val coins = s.coins; val gems = s.rubies
+        s = Trips.buy(s, "northpole", "coins_s").state
+        assertEquals(coins + 150, s.coins); assertEquals(160, Trips.cheer(s, "northpole"))
+        s = Trips.buy(s, "northpole", "gems_s").state
+        assertEquals(gems + 10, s.rubies); assertEquals(100, Trips.cheer(s, "northpole"))
+        // Not enough cheer: nothing happens
+        assertEquals(s, Trips.buy(s, "northpole", "gems_l").state)
+    }
+
+    @Test fun leftoverCheerBecomesCoinsAtClosing() {
+        val s = arrived().let { it.copy(trips = it.trips + ("northpole" to Trips.state(it, "northpole").copy(cheer = 50))) }
+        val board = s.board.map { it.copy(item = it.item?.takeIf { i -> i.startsWith("gen:") }) }
+        val r = Engine.refresh(s.copy(board = board, storage = List(s.storage.size) { null }, pending = emptyList()),
+            t0 + 60_000, LocalDate.of(2027, 1, 7), rnd).state
+        assertEquals(0, Trips.cheer(r, "northpole"))
+        assertTrue(r.coins >= s.coins + 50 * np.leftoverCoins)
+    }
+
     @Test fun closesAfterTheLastDay() {
         var s = arrived()
         s = s.copy(storage = listOf("peppermint:4", "bread:2", null, null), pending = listOf("toyshop:2", "chest:1"))

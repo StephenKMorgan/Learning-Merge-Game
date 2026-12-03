@@ -15,8 +15,8 @@ town.S = town.SEASONS["winter"]
 R = random.Random(12)
 town.R = R
 
-PATHS = ["M560,1000 Q560,1150 760,1270", "M560,860 Q420,760 300,700", "M560,860 Q700,760 800,700", "M560,860 Q560,600 560,400", "M300,700 Q420,560 560,420"]
-SPOTS = {"np_launch": (560, 330), "np_kitchen": (270, 650), "np_stables": (830, 640), "np_workshop": (560, 930), "dock": (790, 1290)}
+PATHS = ["M560,1000 Q560,1150 760,1270", "M600,1010 Q720,1040 820,1000", "M560,860 Q420,760 300,700", "M560,860 Q700,760 800,700", "M560,860 Q560,600 560,400", "M300,700 Q420,560 560,420"]
+SPOTS = {"np_launch": (560, 330), "np_kitchen": (270, 650), "np_stables": (830, 640), "np_workshop": (560, 930), "dock": (790, 1290), "northpole_shop": (830, 935)}
 ANIM = {"smoke": [], "glints": [], "lights": []}
 
 ISLAND = ("M140,260 Q300,150 540,170 Q800,150 950,260 Q1040,420 1000,640 Q1050,860 960,1060 Q900,1200 760,1220 "
@@ -67,7 +67,6 @@ def build():
         s += f'<path d="M{x - 34},{300 - h * 0.7} L{x},{300 - h} L{x + 34},{300 - h * 0.7} L{x + 14},{300 - h * 0.62} L{x},{300 - h * 0.72} L{x - 14},{300 - h * 0.62} Z" fill="#ffffff"/>'
     # paths
     paths = PATHS
-    _ = ["M560,1000 Q560,1150 760,1270", "M560,860 Q420,760 300,700", "M560,860 Q700,760 800,700", "M560,860 Q560,600 560,400", "M300,700 Q420,560 560,420"]
     for d in paths: s += f'<path d="{d}" stroke="#d8c2a0" stroke-width="26" fill="none" stroke-linecap="round"/>'
     for d in paths: s += f'<path d="{d}" stroke="#e9dcc6" stroke-width="16" fill="none" stroke-linecap="round"/>'
     # runway on the hill
@@ -91,6 +90,7 @@ def build():
         (650, building(270, 690, 120, 70, "#f3e1c8", "#e3263c", windows=3, stripes=True)),       # Mrs. Claus's cottage
         (680, building(830, 690, 150, 80, "#b5553c", "#7d4a2c", windows=2) + '<path d="M800,690 v-34 h30 v34" fill="#5b3220"/>'),  # stables
         (990, building(560, 990, 190, 100, "#d6283e", "#2f7d43", windows=4)),                    # workshop
+        (1000, building(830, 1000, 120, 66, "#ffe3a8", "#2f7d43", windows=2, stripes=True)),   # Tinsel's toy shop
     ]
     items = [(y, town.tree(x, y, R.uniform(0.75, 1.15), "pine")) for x, y in trees] + places
     items.append((850, pole(420, 850)))

@@ -87,6 +87,7 @@ sealed interface Dialog {
     /** Pick a name (the lead reindeer). */
     data class NameIt(val key: String, val prompt: String, val suggestion: String) : Dialog
     data object Keepsakes : Dialog
+    data class TripShop(val trip: String) : Dialog
     data class NewKeepsake(val id: String) : Dialog
 }
 
@@ -430,6 +431,29 @@ class GameViewModel(
     // ---------------------------------------------------------------- trips
 
     /** Buy a ticket for a trip (paid with puzzles, like the shop). */
+    /** A trip's shop (once every job there is done). The elves explain it the first time. */
+    fun openTripShop(trip: String) {
+        val t = Trips.byId(trip) ?: return
+        sfx?.play(Sound.TAP)
+        if (!Trips.shopOpen(t, _state.value)) { toast("Finish every job on the island first!"); return }
+        val key = "trip_shop_${t.id}"
+        if (key !in _state.value.seenStory && t.shopLines.isNotEmpty()) {
+            _state.update { it.copy(seenStory = it.seenStory + key) }
+            pushDialog(Dialog.Talk(t.shopLines, t.shopName))
+        }
+        pushDialog(Dialog.TripShop(trip))
+    }
+
+    fun buyWithCheer(trip: String, offer: String) {
+        val t = Trips.byId(trip) ?: return
+        val o = t.shop.firstOrNull { it.id == offer } ?: return
+        val before = _state.value
+        apply(Trips.buy(before, trip, offer, today()))
+        if (_state.value !== before && Trips.cheer(_state.value, trip) < Trips.cheer(before, trip)) {
+            pushDialogFront(Dialog.Rewarded(o.reward, o.name))
+        } else toast("You need ${o.cost - Trips.cheer(before, trip)} more ${t.currency}.")
+    }
+
     fun buyTicket(trip: String) {
         val t = Trips.byId(trip) ?: return
         closeDialog()

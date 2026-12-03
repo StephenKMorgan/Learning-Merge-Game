@@ -109,6 +109,14 @@ fun TripMapScreen(vm: GameViewModel, state: GameState, t: TripDef) {
                             vm.toast("Finish ${t.chapters.getOrNull(p.chapter - 1)?.title ?: "the last place"} first!")
                         }
                     }
+                    map.spots["${t.id}_shop"]?.takeIf { t.shop.isNotEmpty() }?.let { spot ->
+                        val cx = with(density) { (spot[0] * k).toDp() }
+                        val cy = with(density) { (spot[1] * k).toDp() }
+                        if (Trips.shopOpen(t, state)) MapPin(t.shopName, t.shopArt, cx, cy, "trip_shop_${t.id}" !in state.seenStory, false) { vm.openTripShop(t.id) }
+                        else LockedLabel("${t.shopName} · after ${t.places.lastOrNull()?.name ?: ""}", cx, cy) {
+                            vm.toast("The elves open their shop once every job on the island is done!")
+                        }
+                    }
                     map.spots["dock"]?.let { spot ->
                         val cx = with(density) { (spot[0] * k).toDp() }
                         val cy = with(density) { (spot[1] * k).toDp() }
@@ -315,6 +323,43 @@ fun NameDialog(vm: GameViewModel, d: Dialog.NameIt) {
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Reindeer name" })
         Spacer(Modifier.height(10.dp))
         CandyButton("That's their name!", Modifier.fillMaxWidth()) { vm.setName(d.key, name) }
+    }
+}
+
+/** A trip's shop: trade the trip's currency for coins, gems, energy and gifts once every job is done. */
+@Composable
+fun TripShop(vm: GameViewModel, state: GameState, tripId: String) {
+    val t = Trips.byId(tripId) ?: return
+    val cheer = Trips.cheer(state, t.id)
+    Card(vm, t.shopName) {
+        ItemArt(t.shopArt, Modifier.size(72.dp).bob(3f))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ItemArt(t.currencyArt, Modifier.size(26.dp)); Text(" $cheer ${t.currency} to spend", style = MaterialTheme.typography.titleSmall)
+        }
+        Spacer(Modifier.height(8.dp))
+        for (row in t.shop.chunked(2)) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (o in row) {
+                    val can = cheer >= o.cost
+                    Panel(Modifier.weight(1f).semantics { contentDescription = "Buy ${o.name}" }.clickable { vm.buyWithCheer(t.id, o.id) },
+                        color = Color(0xFFFFF3E0).night()) {
+                        Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            ItemArt(o.art, Modifier.size(52.dp).then(if (can) Modifier.bob(2f) else Modifier))
+                            Text(o.name, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2)
+                            Spacer(Modifier.height(4.dp))
+                            Row(Modifier.clip(RoundedCornerShape(50)).background(if (can) Palette.Green else Color(0xFFB8AFA6)).padding(horizontal = 10.dp, vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                ItemArt(t.currencyArt, Modifier.size(18.dp)); OutlinedText(" ${o.cost}", 15, outline = if (can) Palette.GreenDark else Color(0xFF7A716A))
+                            }
+                        }
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text("Leftover ${t.currency} turns into coins when ${t.name.removePrefix("The ").let { "the $it" }} closes.", style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center, color = Palette.CocoaSoft)
     }
 }
 

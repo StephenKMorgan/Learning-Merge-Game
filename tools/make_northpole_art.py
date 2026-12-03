@@ -3,8 +3,8 @@ seaplane (side view with an open cockpit for Surf). The sleigh, reindeer and toy
 tools/scenes/northpole.py so the board matches the story scenes.
 
 Chains (Content.kt):
-  toyshop    wood → np_wheels → np_toy_car → locomotive → wrapped_gift → np_gift_stack → np_toy_sack
-  peppermint herb → peppermint → candy_cane → peppermint_cookie → np_cookie_stack → peppermint_plate → cookie_tin
+  toyshop    wood → np_wheels → np_toy_car → locomotive → np_wrapped_toy → np_gift_stack → np_toy_sack
+  peppermint np_mint → peppermint → candy_cane → peppermint_cookie → np_cookie_stack → peppermint_plate → cookie_tin
   reindeer   bell → np_bells → np_bell_strap → np_harness → np_sleigh → np_sleigh_ready → np_sleigh_team
 
 Run: python3 tools/make_northpole_art.py <out_dir>   (prepare_art.py runs it and converts to WebP)"""
@@ -212,7 +212,55 @@ def seaplane():
     s += gloss(206, 110, 18, 5, 0)
     return doc(s)
 
-ITEMS = {"np_wheels": np_wheels, "np_toy_car": np_toy_car, "np_gift_stack": np_gift_stack, "np_toy_sack": np_toy_sack,
+
+# ------------------------------------------------------------------ mint and the wrapped toy
+
+pm.DEFS += """
+<linearGradient id="mintleaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9df08e"/><stop offset="0.5" stop-color="#3fbf5f"/><stop offset="1" stop-color="#17803e"/></linearGradient>
+<linearGradient id="mintdark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fd47a"/><stop offset="1" stop-color="#0f6a32"/></linearGradient>
+<pattern id="stripes" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="22" height="22" fill="#e3263c"/><rect width="9" height="22" fill="#ffffff"/></pattern>
+"""
+
+def mint_leaf(bx, by, length, width, angle, fill="url(#mintleaf)"):
+    """An ovate mint leaf with a toothed edge and deep veins, its base at (bx, by), pointing at `angle` degrees."""
+    import math
+    n = 34  # points per side; every other one sticks out a little for the toothed edge
+    side_pts = lambda sgn: [(length * t, sgn * width * (math.sin(math.pi * t ** 0.8) ** 0.9) * (1.0 + (0.09 if (k % 2) else 0)))
+                            for k, t in enumerate([j / n for j in range(n + 1)])]
+    up = side_pts(1); down = side_pts(-1)[::-1]
+    d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in up + down) + " Z"
+    veins = f'<path d="M0,0 Q{length * 0.5},{-width * 0.05} {length * 0.95},0" stroke="#0f6a32" stroke-width="3" fill="none" opacity="0.7"/>'
+    for k in range(1, 5):
+        x = length * k / 5.2
+        w = width * math.sin(math.pi * ((k + 1) / 5.2) ** 0.8) * 0.62
+        veins += f'<path d="M{x:.1f},0 Q{x + length * 0.1:.1f},{-w * 0.5:.1f} {x + length * 0.2:.1f},{-w:.1f} M{x:.1f},0 Q{x + length * 0.1:.1f},{w * 0.5:.1f} {x + length * 0.2:.1f},{w:.1f}" stroke="#0f6a32" stroke-width="2" fill="none" opacity="0.5"/>'
+    return (f'<g transform="translate({bx},{by}) rotate({angle})"><path d="{d}" fill="{fill}" stroke="#137a3a" stroke-width="2" stroke-linejoin="round"/>'
+            f'{veins}<ellipse cx="{length * 0.35}" cy="{-width * 0.35}" rx="{length * 0.18}" ry="{width * 0.12}" fill="#ffffff" opacity="0.35"/></g>')
+
+def np_mint():
+    s = shadow(128, 232, 70)
+    s += '<path d="M128,234 Q122,160 132,40" stroke="#4a9a3a" stroke-width="9" fill="none" stroke-linecap="round"/>'
+    s += mint_leaf(126, 196, 92, 34, 205, "url(#mintdark)") + mint_leaf(128, 196, 92, 34, -25, "url(#mintdark)")
+    s += mint_leaf(126, 140, 80, 30, 215) + mint_leaf(129, 138, 80, 30, -35)
+    s += mint_leaf(130, 86, 62, 24, 225) + mint_leaf(131, 84, 62, 24, -45)
+    s += mint_leaf(132, 44, 46, 18, -90)
+    return doc(s)
+
+def np_wrapped_toy():
+    s = shadow(128, 226, 100)
+    s += '<rect x="40" y="96" width="176" height="126" rx="12" fill="url(#stripes)"/>'
+    s += '<rect x="40" y="96" width="176" height="126" rx="12" fill="#000" opacity="0.06"/>'
+    s += '<rect x="30" y="80" width="196" height="38" rx="10" fill="url(#stripes)" stroke="#b3182c" stroke-width="3"/>'
+    s += '<rect x="114" y="80" width="28" height="142" fill="#2f9a55"/><rect x="40" y="148" width="176" height="22" fill="#2f9a55" opacity="0.0"/>'
+    s += bow(128, 80, 30, "#2f9a55")
+    # a gift tag on a string
+    s += '<path d="M150,90 Q190,110 196,140" stroke="#d8c2a0" stroke-width="3" fill="none"/>'
+    s += '<g transform="rotate(14 200 160)"><path d="M184,140 L220,140 L226,152 L226,186 L178,186 L178,152 Z" fill="#fff6e8" stroke="#c9a77a" stroke-width="3"/>'
+    s += '<circle cx="202" cy="150" r="4" fill="#c9a77a"/><path d="M190,166 h24 M190,176 h16" stroke="#e3263c" stroke-width="4" stroke-linecap="round"/></g>'
+    s += gloss(70, 120, 18, 8, 0)
+    return doc(s)
+
+ITEMS = {"np_mint": np_mint, "np_wrapped_toy": np_wrapped_toy, "np_wheels": np_wheels, "np_toy_car": np_toy_car, "np_gift_stack": np_gift_stack, "np_toy_sack": np_toy_sack,
          "np_cookie_stack": np_cookie_stack, "np_bells": np_bells, "np_bell_strap": np_bell_strap, "np_harness": np_harness,
          "np_sleigh": np_sleigh, "np_sleigh_ready": np_sleigh_ready, "np_sleigh_team": np_sleigh_team, "seaplane": seaplane}
 

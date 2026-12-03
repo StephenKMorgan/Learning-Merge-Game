@@ -60,7 +60,16 @@ data class TripDef(
     val nameDefault: String = "",
     /** The keepsake cookie for finishing every chapter. */
     val keepsake: String,
+    /** A shop that opens once every chapter is done: trade the trip's currency for coins, gems and treats (map spot "<id>_shop"). */
+    val shop: List<CheerOffer> = emptyList(),
+    val shopName: String = "",
+    val shopArt: String = "",
+    val shopLines: List<Line> = emptyList(),
+    /** Coins per point of the currency left over when the trip closes. */
+    val leftoverCoins: Int = 3,
 )
+
+data class CheerOffer(val id: String, val name: String, val art: String, val reward: Reward, val cost: Int)
 
 object Trips {
     const val HOME = "home"
@@ -208,6 +217,19 @@ object Trips {
         namePrompt = "Santa's lead reindeer has been waiting to meet you. What's their name?",
         nameDefault = "Juniper",
         keepsake = "northpole",
+        shopName = "Tinsel's Toy Shop", shopArt = "teddy_bear",
+        shopLines = listOf(
+            Line("tinsel", "Santa's sleigh is ready, so the workshop has spare time... and spare treasure! Trade your Holiday Cheer for anything on the shelves."),
+            Line("pip", "Whatever Cheer you still have when the North Pole closes, we'll swap for coins. Nothing goes to waste!"),
+        ),
+        shop = listOf(
+            CheerOffer("coins_s", "Pocket of Coins", "coin", Reward(coins = 150), 40),
+            CheerOffer("coins_l", "Sack of Coins", "money_bag", Reward(coins = 500), 120),
+            CheerOffer("gems_s", "Gem Sprinkle", "gem_stone", Reward(rubies = 10), 60),
+            CheerOffer("gems_l", "Gem Chest", "crown", Reward(rubies = 40), 200),
+            CheerOffer("cocoa", "Elf Cocoa (+30 energy)", "hot_beverage", Reward(energy = 30), 40),
+            CheerOffer("gift", "Gift Box", "wrapped_gift", Reward(items = listOf("chest:2")), 80),
+        ),
     )
 
     val all: List<TripDef> = listOf(northPole)
@@ -309,14 +331,28 @@ object Trips {
             if (s.at == t.id) s = swap(s, "", rnd)
             fun worth(item: String?) = if (item != null && Content.boardOf(item) == t.id) Content.value(item) else 0
             val board = s.parked[t.id]?.board ?: emptyList()
-            val coins = board.sumOf { worth(it.item) } + s.storage.sumOf { worth(it) } + s.pending.sumOf { worth(it) }
+            val coins = board.sumOf { worth(it.item) } + s.storage.sumOf { worth(it) } + s.pending.sumOf { worth(it) } + st.cheer * t.leftoverCoins
             s = s.copy(parked = s.parked - t.id, coins = s.coins + coins,
                 storage = s.storage.map { if (it != null && Content.boardOf(it) == t.id) null else it },
                 pending = s.pending.filterNot { Content.boardOf(it) == t.id },
-                trips = s.trips + (t.id to st.copy(closed = true)))
-            fx += Fx.Message("${t.name} has closed for the year." + if (coins > 0) " Its items were traded for $coins coins." else "")
+                trips = s.trips + (t.id to st.copy(closed = true, cheer = 0)))
+            fx += Fx.Message("${t.name} has closed for the year." + if (coins > 0) " Its items and leftover ${t.currency} were traded for $coins coins." else "")
         }
         return Outcome(s, fx)
+    }
+
+    /** Every job done: the trip's shop opens. */
+    fun finished(t: TripDef, done: Set<String>) = t.chapters.all { c -> c.tasks.all { it.id in done } }
+    fun shopOpen(t: TripDef, s: GameState) = t.shop.isNotEmpty() && finished(t, s.tasksDone) && !state(s, t.id).closed
+
+    /** Spend the trip's currency in its shop. */
+    fun buy(s: GameState, tripId: String, offerId: String, today: LocalDate? = null): Outcome {
+        val t = byId(tripId) ?: return Outcome(s)
+        val o = t.shop.firstOrNull { it.id == offerId } ?: return Outcome(s)
+        val st = state(s, tripId)
+        if (!shopOpen(t, s) || st.cheer < o.cost) return Outcome(s, listOf(Fx.Error))
+        val ns = Engine.grant(s.copy(trips = s.trips + (tripId to st.copy(cheer = st.cheer - o.cost))), o.reward, today)
+        return Outcome(ns)
     }
 
     fun chapterIndex(t: TripDef, done: Set<String>) =

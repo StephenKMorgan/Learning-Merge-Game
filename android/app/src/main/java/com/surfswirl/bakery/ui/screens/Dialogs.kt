@@ -124,6 +124,7 @@ fun DialogHost(vm: GameViewModel, state: GameState, ui: Ui, particles: Particles
                 is Dialog.Location -> LocationCard(vm, state, dlg.id)
                 is Dialog.NameIt -> NameDialog(vm, dlg)
                 Dialog.Keepsakes -> KeepsakeCase(vm, state)
+                is Dialog.TripShop -> TripShop(vm, state, dlg.trip)
                 is Dialog.NewKeepsake -> {
                     val (kind, year) = com.surfswirl.bakery.game.Keepsakes.parse(dlg.id) ?: ("" to 0)
                     val def = com.surfswirl.bakery.game.Keepsakes.def(kind)

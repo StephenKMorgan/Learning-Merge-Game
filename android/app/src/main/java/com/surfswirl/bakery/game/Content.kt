@@ -99,9 +99,9 @@ object Content {
 
         // Trip chains: only on a trip's board (see Trips.kt).
         ChainDef("toyshop", "Toy Bench", listOf("Wood Block" to "wood", "Wooden Wheels" to "np_wheels", "Toy Car" to "np_toy_car",
-            "Toy Train" to "locomotive", "Wrapped Gift" to "wrapped_gift", "Gift Pile" to "np_gift_stack", "Santa's Toy Sack" to "np_toy_sack"),
+            "Toy Train" to "locomotive", "Wrapped Toy" to "np_wrapped_toy", "Gift Pile" to "np_gift_stack", "Santa's Toy Sack" to "np_toy_sack"),
             0xFFD9483B, trip = "northpole"),
-        ChainDef("peppermint", "Peppermint Kitchen", listOf("Mint Leaf" to "herb", "Peppermint Swirl" to "peppermint",
+        ChainDef("peppermint", "Peppermint Kitchen", listOf("Mint Sprig" to "np_mint", "Peppermint Swirl" to "peppermint",
             "Candy Cane" to "candy_cane", "Peppermint Cookie" to "peppermint_cookie", "Cookie Stack" to "np_cookie_stack",
             "Plate for Santa" to "peppermint_plate", "Mrs. Claus's Cookie Tin" to "cookie_tin"), 0xFFFF5A6E, trip = "northpole"),
         ChainDef("reindeer", "Sleigh Gear", listOf("Jingle Bell" to "bell", "Bell Pair" to "np_bells", "Bell Strap" to "np_bell_strap",
