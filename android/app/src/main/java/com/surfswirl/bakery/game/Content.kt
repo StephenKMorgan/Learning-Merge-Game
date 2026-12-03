@@ -16,6 +16,8 @@ data class ChainDef(
     val collect: Currency? = null,
     /** Set for seasonal event chains: items are turned in for event points. */
     val event: String? = null,
+    /** Set for chains that only live on a trip's board (see Trips.kt). */
+    val trip: String? = null,
 ) {
     val max get() = items.size
 }
@@ -33,9 +35,11 @@ data class GeneratorDef(
     val unlockLevel: Int,
     val blurb: String,
     val event: String? = null,
+    /** Set for generators that only live on a trip's board. */
+    val trip: String? = null,
 )
 
-data class Character(val id: String, val name: String, val art: String)
+data class Character(val id: String, val name: String, val art: String, val trip: String? = null)
 
 object Content {
     val chains: List<ChainDef> = listOf(
@@ -92,6 +96,17 @@ object Content {
             "Beach Umbrella" to "umbrella_on_ground", "Surf Champion" to "person_surfing"), 0xFF22C3E6, event = "summer"),
         ChainDef("spooky", "Spooky Season", listOf("Mushroom" to "mushroom", "Candy" to "candy", "Crystal Ball" to "crystal_ball",
             "Magic Wand" to "magic_wand", "Moon Cake" to "moon_cake"), 0xFF9B59FF, event = "spooky"),
+
+        // Trip chains: only on a trip's board (see Trips.kt).
+        ChainDef("toyshop", "Toy Workshop", listOf("Wood Block" to "wood", "Toy Hammer" to "hammer", "Toy Drum" to "drum",
+            "Kite" to "kite", "Nesting Dolls" to "nesting_dolls", "Toy Train" to "locomotive", "Rocking Horse" to "carousel_horse"),
+            0xFFD9483B, trip = "northpole"),
+        ChainDef("peppermint", "Peppermint Kitchen", listOf("Mint Leaf" to "herb", "Peppermint Swirl" to "peppermint",
+            "Candy Cane" to "candy_cane", "Peppermint Cookie" to "peppermint_cookie", "Peppermint Cocoa" to "peppermint_cocoa",
+            "Plate for Santa" to "peppermint_plate", "Mrs. Claus's Cookie Tin" to "cookie_tin"), 0xFFFF5A6E, trip = "northpole"),
+        ChainDef("reindeer", "Reindeer Stables", listOf("Carrot" to "carrot", "Corn Cob" to "ear_of_corn", "Crisp Apple" to "green_apple",
+            "Sleigh Bell" to "bell", "Cozy Scarf" to "scarf", "Flying Goggles" to "goggles", "Racing Sled" to "sled"),
+            0xFF2FA36B, trip = "northpole"),
     )
 
     private val chainMap = chains.associateBy { it.id }
@@ -112,6 +127,13 @@ object Content {
             "Coffee, tea and café drinks."),
         GeneratorDef("flower_pot", "Flower Pot", "potted_plant", listOf("flowers" to 100), 20, 25, 7,
             "Flowers to make the tables pretty."),
+        // North Pole trip (never on the bakery board)
+        GeneratorDef("np_workshop", "Toy Bench", "hammer_and_wrench", listOf("toyshop" to 100), 24, 20, 1,
+            "The elves' toy bench. Tap for toy parts.", trip = "northpole"),
+        GeneratorDef("np_oven", "Mrs. Claus's Oven", "mrs_claus", listOf("peppermint" to 100), 24, 20, 1,
+            "Mrs. Claus's kitchen. Tap for peppermint treats.", trip = "northpole"),
+        GeneratorDef("np_barn", "Reindeer Barn", "deer", listOf("reindeer" to 85, "coins" to 15), 20, 25, 1,
+            "The reindeer barn. Tap for snacks and flying gear (reindeer find coins in the snow too).", trip = "northpole"),
     )
     private val genMap = generators.associateBy { it.id }
     fun generator(id: String): GeneratorDef? = genMap[id] ?: Events.byId(id.removePrefix("event_"))?.generator
@@ -135,11 +157,19 @@ object Content {
         Character("farmer", "Farmer Gus", "farmer"),
         Character("fire", "Captain Flo", "firefighter"),
         Character("penny", "Penny Pepper", "woman_in_tuxedo"),
+        // North Pole
+        Character("pip", "Pip the Elf", "man_elf", trip = "northpole"),
+        Character("tinsel", "Tinsel the Elf", "woman_elf", trip = "northpole"),
+        Character("mrs_claus", "Mrs. Claus", "mrs_claus", trip = "northpole"),
+        Character("santa", "Santa", "santa_claus", trip = "northpole"),
+        Character("reindeer", "{reindeer}", "deer", trip = "northpole"),
+        Character("hoot", "Hoot the Mail Owl", "owl", trip = "northpole"),
+        Character("bjorn", "Bjorn the Polar Bear", "polar_bear", trip = "northpole"),
     )
     private val charMap = characters.associateBy { it.id }
     fun character(id: String) = charMap[id] ?: characters[0]
     /** Characters who place orders (not Mandy or Surf). */
-    val customers get() = characters.drop(2).filter { it.id != "penny" }
+    val customers get() = characters.drop(2).filter { it.id != "penny" && it.trip == null }
 
     // ---- item helpers ----
 
@@ -170,6 +200,14 @@ object Content {
         val (c, lv) = parse(id) ?: return null
         val ch = chain(c) ?: return null
         return if (lv < ch.max) "$c:${lv + 1}" else null
+    }
+
+    /** The board an item belongs on: "" = the bakery, a trip id, or null for anywhere (coins, gifts...). */
+    fun boardOf(id: String): String? {
+        if (isGenerator(id)) return generator(genId(id))?.trip ?: ""
+        val ch = chainOf(id) ?: return ""
+        if (ch.collect != null || ch.id == "chest") return null
+        return ch.trip ?: ""
     }
 
     fun level(id: String) = parse(id)?.second ?: 0

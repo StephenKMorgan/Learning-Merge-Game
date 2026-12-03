@@ -158,7 +158,9 @@ object Story {
     )
 
     /** Story places you can visit. Event places appear once that event has been played. */
-    data class Place(val id: String, val name: String, val scene: String, val icon: String, val chapter: Int = -1, val event: String? = null)
+    data class Place(val id: String, val name: String, val scene: String, val icon: String, val chapter: Int = -1, val event: String? = null,
+                     /** A trip's place: [chapter] indexes that trip's chapters. */
+                     val trip: String? = null)
 
     val places = listOf(
         Place("bakery", "Bakery", "inside", "house", chapter = 0),
@@ -204,6 +206,7 @@ object Story {
 
     fun locationOf(placeId: String) = locations.firstOrNull { placeId in it.places }
     fun allTasks() = chapters.flatMap { it.tasks }
-    fun task(id: String) = allTasks().firstOrNull { it.id == id }
-    fun chapterOf(taskId: String) = chapters.first { c -> c.tasks.any { it.id == taskId } }
+    /** Any task, including trips'. */
+    fun task(id: String) = allTasks().firstOrNull { it.id == id } ?: Trips.all.flatMap { t -> t.chapters.flatMap { it.tasks } }.firstOrNull { it.id == id }
+    fun chapterOf(taskId: String) = (chapters + Trips.all.flatMap { it.chapters }).first { c -> c.tasks.any { it.id == taskId } }
 }

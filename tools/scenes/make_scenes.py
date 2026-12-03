@@ -11,7 +11,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import W, H, svg, surf_portrait, mandy_portrait_parts, DEFAULT_TINT
 from render import render
-import inside, patio, kitchen, cottage
+import inside, patio, kitchen, cottage, northpole
 
 SCALE = 1.25
 OUT = "android/app/src/main/assets/scenes"
@@ -54,7 +54,7 @@ def build(name, layers, preview_dir=None):
             for label, done in [("before", False), ("after", True)]:
                 canvas = Image.new("RGBA", (w, h))
                 for (lid, z, show, _, tnt, var) in sorted(layers, key=lambda l: l[1]):
-                    vis = show == "always" or (show.startswith("done:") and done) or (show.startswith("undone:") and not done)
+                    vis = all(c == "always" or (c.startswith("done:") and done) or (c.startswith("undone:") and not done) for c in show.split("&"))
                     if vis and default_visible(var):
                         canvas.alpha_composite(tint(full[lid], DEFAULT_TINT[tnt]) if tnt else full[lid])
                 canvas.convert("RGB").save(os.path.join(preview_dir, f"scene_{name}_{label}.png"))
@@ -62,10 +62,14 @@ def build(name, layers, preview_dir=None):
 
 if __name__ == "__main__":
     prev = sys.argv[1] if len(sys.argv) > 1 else None
+    if len(sys.argv) > 2:  # just these scenes: make_scenes.py <preview_dir> np_workshop np_kitchen
+        for name in sys.argv[2:]: build(name, northpole.SCENES[name](), prev)
+        sys.exit(0)
     build("inside", inside.layers(), prev)
     build("patio", patio.layers(), prev)
     build("kitchen", kitchen.layers(), prev)
     build("cottage", cottage.layers(), prev)
+    for name, layers in northpole.SCENES.items(): build(name, layers(), prev)
     with tempfile.TemporaryDirectory() as d:
         render([(surf_portrait(), os.path.join(d, "surf.png"), 256, 256)])
         Image.open(os.path.join(d, "surf.png")).resize((192, 192), Image.LANCZOS).save(os.path.join(ITEMS, "surf_face.webp"), "WEBP", quality=90)

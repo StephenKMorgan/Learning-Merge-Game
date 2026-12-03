@@ -19,7 +19,9 @@ Mantelpiece clock|Fork and knife with plate|Fallen leaf|Maple leaf|Chestnut|Mush
 Christmas tree|Red heart|Love letter|Heart with ribbon|Four leaf clover|Dove|Rainbow|Water wave|Sun|Ferris wheel|
 Crystal ball|Magic wand|Party popper|Confetti ball|Balloon|Hourglass done|Abacus|Input latin letters|
 Input numbers|Game die|Thought balloon|Musical note|Speaker high volume|Muted speaker|Vibration mode|Key|
-Moon cake|Woman in tuxedo|Shaved ice|Soft ice cream|Lemon|Kiwi fruit|Hot springs|Mobile phone|Admission tickets|House|Salt|Ferry"""
+Moon cake|Woman in tuxedo|Shaved ice|Soft ice cream|Lemon|Kiwi fruit|Hot springs|Mobile phone|Admission tickets|House|Salt|Ferry|
+Wood|Hammer|Drum|Kite|Nesting dolls|Locomotive|Carousel horse|Carrot|Ear of corn|Green apple|Bell|Scarf|Goggles|Sled|
+Deer|Man elf|Woman elf|Mrs claus|Santa claus|Owl|Polar bear|Small airplane|Fire"""
 NAMES = [n.strip() for n in NAMES.replace("\n", "").split("|") if n.strip()]
 BASE = "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/"
 OUT = "android/app/src/main/assets/items"
@@ -46,4 +48,7 @@ if __name__ == "__main__":
     cin = os.path.join(cache, "cinnamon"); os.makedirs(cin, exist_ok=True)
     subprocess.check_call([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_cinnamon_art.py"), cin])
     for f in os.listdir(cin): webp(os.path.join(cin, f), os.path.join(OUT, f[:-4] + ".webp"))
+    pep = os.path.join(cache, "peppermint"); os.makedirs(pep, exist_ok=True)
+    subprocess.check_call([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_peppermint_art.py"), pep])
+    for f in os.listdir(pep): webp(os.path.join(pep, f), os.path.join(OUT, f[:-4] + ".webp"))
     print(len(os.listdir(OUT)), "images in", OUT)

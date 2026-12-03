@@ -48,6 +48,8 @@ data class Order(
     val xp: Int,
     val pts: Int,
     val line: String = "",
+    /** Trip currency (Holiday Cheer at the North Pole) this order pays. */
+    val cheer: Int = 0,
 )
 
 @Serializable
@@ -151,6 +153,29 @@ data class GameState(
     val obstacleChapter: Int = -1,
     val settings: Settings = Settings(),
     val lastSeen: Long = 0,
+    /** The board on screen: "" = the bakery, otherwise a trip id ("northpole"). See Trips.kt. */
+    val at: String = "",
+    /** Boards that aren't on screen: "home" (the bakery, while away on a trip) or a trip id. */
+    val parked: Map<String, ParkedBoard> = emptyMap(),
+    /** Per-trip progress (ticket bought, cheer saved, closed). */
+    val trips: Map<String, TripState> = emptyMap(),
+    /** Names the player picked ("reindeer" -> "Juniper"). */
+    val names: Map<String, String> = emptyMap(),
+    /** Keepsake cookies earned for the bakery's case ("frosty_2026", "northpole_2026"). */
+    val keepsakes: Set<String> = emptySet(),
 ) {
     fun count(key: String) = counters[key] ?: 0L
 }
+
+/** A board that isn't on screen right now, with its own orders. */
+@Serializable
+data class ParkedBoard(val board: List<Cell> = List(BOARD_SIZE) { Cell() }, val orders: List<Order> = emptyList())
+
+@Serializable
+data class TripState(
+    val ticket: Boolean = false,
+    /** The trip's own currency, earned from its orders and spent on its tasks. */
+    val cheer: Int = 0,
+    /** The trip has ended for good (its board was packed away). */
+    val closed: Boolean = false,
+)

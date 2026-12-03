@@ -64,6 +64,18 @@ fully offline. In-game "purchases" are paid with brain puzzles instead of money.
   (outlines, shadows). Light background colours go through `.night()` (and `Panel` applies it), theme backgrounds and
   board tiles are darkened in `Theme.colors()`. New UI: use these instead of `Color.White` / light literals.
   `StoreScreenshotsTest.darkShots` renders dark screenshots.
+- **Trips** (`game/Trips.kt`): a second board somewhere else (the North Pole, Dec 15 – Jan 6, or early once Frosty's cottage is
+  done), reached by a ticket (puzzles) at a Maple Lane location (`TripDef.from`, the harbour). The board on screen always lives in
+  `GameState.board`/`orders`; other boards wait in `GameState.parked` ("home" = the bakery) and `Trips.fly` swaps them, so every
+  Engine rule works unchanged. Bakery-only work (event baskets, new generators, obstacles) runs through `Trips.atHome`. Chains,
+  generators and characters carry `trip = id`; `Content.boardOf` / `Engine.belongsHere` keep items on their own board (gift bubble,
+  pantry). Trip orders pay the trip's currency (`Order.cheer`), which pays for the trip's chapters (`TripDef.chapters`, places on its
+  own map, `tools/scenes/northpole_map.py`, scenes in `tools/scenes/northpole.py`). After `closes` the board is packed away
+  (items become coins). New trips: a `TripDef` plus content, no engine changes. Names the player picks go in `GameState.names`
+  ("{reindeer}" in story text, `Trips.personalize`).
+- **Keepsake Case** (`Keepsakes` in Trips.kt, bakery location card): a cookie per finished event (every milestone claimed) or trip,
+  id `<kind>_<year>`, art `keepsake_<kind>` (`tools/make_peppermint_art.py`). New events: add a `Keepsakes.Def` and its art.
+- Scene layers can combine conditions: `show = "done:a&undone:b"`.
 - **Gift boxes** (`chest:1-3`): 4/6/9 items; sure treats first (`Content.chestSure`), then an item an order wants
   (`Engine.orderHelper`), then surprises a few levels up her chains.
 

@@ -35,6 +35,7 @@ object Palette {
     val Edge get() = if (dark) Color(0xFF524560) else Color.White
     val Coin = Color(0xFFFFC21A)
     val Ruby = Color(0xFFFF3D7F)
+    val RubyDark = Color(0xFFD12A63)
     val Energy = Color(0xFF3CCB5A)
     val Green = Color(0xFF34C759)
     val GreenDark = Color(0xFF1E9E43)

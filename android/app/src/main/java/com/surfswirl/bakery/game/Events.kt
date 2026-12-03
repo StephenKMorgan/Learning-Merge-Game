@@ -75,6 +75,9 @@ object Events {
             listOf("water_wave", "sun", "sparkles"), "water_wave"),
         Theme("spooky", "Spooky Sweets", 0xFFEDE1FF, 0xFFFFC9A3, 0xFF8E44AD, 0xFFF8F2FF, 0xFFEDE3FA, 0xFF7D5BA6,
             listOf("crystal_ball", "candy", "sparkles"), "crystal_ball"),
+        // Trip themes (used on the trip's board)
+        Theme("northpole", "North Pole", 0xFFDDF0FF, 0xFFFFDCE2, 0xFFD63A4A, 0xFFF7FBFF, 0xFFE4F0FA, 0xFFC0485A,
+            listOf("snowflake", "glowing_star", "snowflake"), "santa_claus"),
     )
 
     private fun ms(m: Int, d: Int) = MonthDay.of(m, d)
@@ -125,8 +128,11 @@ object Events {
     fun active(d: LocalDate) = events.firstOrNull { it.activeOn(d) }
     fun theme(id: String) = themes.firstOrNull { it.id == id } ?: themes[0]
 
-    fun themeFor(settings: Settings, d: LocalDate): Theme =
-        if (settings.theme == "auto") theme(active(d)?.theme ?: "classic") else theme(settings.theme)
+    fun themeFor(settings: Settings, d: LocalDate, at: String = ""): Theme = when {
+        at.isNotEmpty() -> theme(Trips.byId(at)?.theme ?: "classic")
+        settings.theme == "auto" -> theme(active(d)?.theme ?: "classic")
+        else -> theme(settings.theme)
+    }
 
     /** Event points for turning in an event item. */
     fun points(level: Int) = intArrayOf(1, 3, 8, 20, 50)[(level - 1).coerceIn(0, 4)]

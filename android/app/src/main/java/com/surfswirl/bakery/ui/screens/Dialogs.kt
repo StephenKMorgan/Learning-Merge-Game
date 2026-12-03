@@ -71,6 +71,9 @@ import com.surfswirl.bakery.ui.components.pulse
 import com.surfswirl.bakery.ui.components.wiggle
 import com.surfswirl.bakery.ui.theme.Palette
 
+/** Fills in names the player picked ("{reindeer}") in story text. */
+val LocalNames = androidx.compose.runtime.staticCompositionLocalOf<(String) -> String> { { it } }
+
 @Composable
 fun DialogHost(vm: GameViewModel, state: GameState, ui: Ui, particles: Particles) {
     // An open explore view stays underneath, so its zoom survives a story line popping up on top.
@@ -119,6 +122,19 @@ fun DialogHost(vm: GameViewModel, state: GameState, ui: Ui, particles: Particles
                 is Dialog.Visit -> {}
                 Dialog.Customize -> CustomizeDialog(vm, state)
                 is Dialog.Location -> LocationCard(vm, state, dlg.id)
+                is Dialog.NameIt -> NameDialog(vm, dlg)
+                Dialog.Keepsakes -> KeepsakeCase(vm, state)
+                is Dialog.NewKeepsake -> {
+                    val (kind, year) = com.surfswirl.bakery.game.Keepsakes.parse(dlg.id) ?: ("" to 0)
+                    val def = com.surfswirl.bakery.game.Keepsakes.def(kind)
+                    RewardDialog("Keepsake cookie!", false, {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            ItemArt(def?.art ?: "cookie", Modifier.size(130.dp).bob())
+                            OutlinedText("${def?.name ?: ""} $year", 22)
+                            Text("It's on display in the Keepsake Case at your bakery.", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                        }
+                    }) { vm.closeDialog() }
+                }
             }
         }
     }
@@ -220,7 +236,7 @@ private fun VisitDialog(vm: GameViewModel, state: GameState, scene: String) {
     }
 }
 
-private fun dismissable(d: Dialog) = d !is Dialog.Visit && d !is Dialog.PickPuzzle && d !is Dialog.PuzzleFailed && d !is Dialog.Rewarded && d !is Dialog.LevelUp
+private fun dismissable(d: Dialog) = d !is Dialog.NameIt && d !is Dialog.Visit && d !is Dialog.PickPuzzle && d !is Dialog.PuzzleFailed && d !is Dialog.Rewarded && d !is Dialog.LevelUp
 
 @Composable
 fun Card(vm: GameViewModel, title: String, closable: Boolean = true, content: @Composable () -> Unit) {
@@ -245,6 +261,7 @@ private fun Talk(lines: List<Line>, title: String, onDone: () -> Unit) {
     val line = lines.getOrNull(i) ?: return
     val who = Content.character(line.who)
     val avatar = com.surfswirl.bakery.ui.theme.LocalAvatar.current
+    val names = LocalNames.current
     val pop = remember(i) { Animatable(0.85f) }
     LaunchedEffect(i) { pop.animateTo(1f, spring(dampingRatio = 0.4f)) }
     Column(Modifier.fillMaxWidth().semantics { contentDescription = "Dialogue" }
@@ -255,11 +272,11 @@ private fun Talk(lines: List<Line>, title: String, onDone: () -> Unit) {
             ItemArt(who.art, Modifier.size(110.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }.bob(3f))
             Spacer(Modifier.width(4.dp))
             Box(Modifier.clip(RoundedCornerShape(50)).background(Palette.Pink).border(2.dp, Palette.Edge, RoundedCornerShape(50))
-                .padding(horizontal = 14.dp, vertical = 4.dp)) { OutlinedText(if (who.id == "mandy") avatar.displayName else who.name, 16, outline = Palette.PinkDark) }
+                .padding(horizontal = 14.dp, vertical = 4.dp)) { OutlinedText(if (who.id == "mandy") avatar.displayName else names(who.name), 16, outline = Palette.PinkDark) }
         }
         Panel(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                Text(avatar.personalize(line.text), style = MaterialTheme.typography.bodyLarge)
+                Text(names(avatar.personalize(line.text)), style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(6.dp))
                 Text(if (i < lines.size - 1) "Tap to continue ▸" else "Tap to close", Modifier.align(Alignment.End),
                     style = MaterialTheme.typography.bodySmall)
@@ -387,6 +404,7 @@ private fun PickPuzzleDialog(vm: GameViewModel, ui: Ui) {
     val title = when (val pp = p.purpose) {
         is com.surfswirl.bakery.ui.Purpose.Buy -> pp.offer.title
         is com.surfswirl.bakery.ui.Purpose.Recharge -> "Recharge"
+        is com.surfswirl.bakery.ui.Purpose.Ticket -> "${com.surfswirl.bakery.game.Trips.byId(pp.trip)?.vehicle ?: ""} ticket"
     }
     Box(Modifier.padding(20.dp).widthIn(max = 420.dp)) {
         Panel(Modifier.fillMaxWidth().padding(top = 22.dp)) {

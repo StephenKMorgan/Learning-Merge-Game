@@ -95,17 +95,25 @@ object Engine {
         // Pass season
         val season = season(today)
         if (s.passSeason != season) s = s.copy(passSeason = season, passPts = 0, passClaimedFree = emptySet(), passClaimedVip = emptySet())
-        // Seasonal event
-        val ev = Events.active(today)
-        val evId = ev?.id ?: ""
-        if (s.eventId != evId) {
-            val o = switchEvent(s, ev, rnd)
-            s = o.state; fx += o.fx
+        // Trips past their last day close (flying home first if needed)
+        val closed = Trips.closeEnded(s, today, rnd)
+        s = closed.state; fx += closed.fx
+        // Event baskets, new generators and obstacles all belong on the bakery board, even while away on a trip
+        s = Trips.atHome(s) { h0 ->
+            var h = h0
+            val ev = Events.active(today)
+            val evId = ev?.id ?: ""
+            if (h.eventId != evId) {
+                val o = switchEvent(h, ev, rnd)
+                h = o.state; fx += o.fx
+            }
+            // Generators unlocked by level that aren't on the board yet (e.g. after an update adds one)
+            h = giveMissingGenerators(h)
+            h = Obstacles.lay(h, today, rnd)
+            fillOrders(h, today, rnd)
         }
-        // Generators unlocked by level that aren't on the board yet (e.g. after an update adds one)
-        s = giveMissingGenerators(s)
-        s = Obstacles.lay(s, today, rnd)
         s = fillOrders(s, today, rnd)
+        s = Keepsakes.check(s, today)
         return Outcome(s.copy(lastSeen = now), fx)
     }
 
@@ -138,8 +146,9 @@ object Engine {
     }
 
     private fun giveMissingGenerators(s: GameState): GameState {
-        val have = (s.board.mapNotNull { it.item } + s.storage.filterNotNull() + s.pending).filter { Content.isGenerator(it) }.toSet()
-        val add = Content.generators.filter { it.unlockLevel <= s.level && "gen:${it.id}" !in have }.map { "gen:${it.id}" }
+        val have = (s.board.mapNotNull { it.item } + s.parked.values.flatMap { p -> p.board.mapNotNull { it.item } } +
+            s.storage.filterNotNull() + s.pending).filter { Content.isGenerator(it) }.toSet()
+        val add = Content.generators.filter { it.trip == null && it.unlockLevel <= s.level && "gen:${it.id}" !in have }.map { "gen:${it.id}" }
         if (add.isEmpty()) return s
         return s.copy(pending = s.pending + add,
             generators = s.generators + add.map { Content.genId(it) }.filter { it !in s.generators }.associateWith { GenState(Content.generator(it)!!.charges) })
@@ -264,12 +273,15 @@ object Engine {
         return "$c:$level"
     }
 
-    /** Item chains the player can make with the generators they own. */
+    /** Item chains the player can make with the generators they own, for the board on screen. */
     fun ownedChains(s: GameState): List<String> {
         val gens = (s.board.mapNotNull { it.item } + s.storage.filterNotNull() + s.pending).filter { Content.isGenerator(it) }
         return gens.flatMap { Content.generator(Content.genId(it))?.outputs?.map { o -> o.first } ?: emptyList() }
-            .filter { Content.chain(it)?.collect == null && Content.chain(it)?.event == null }.distinct()
+            .filter { val c = Content.chain(it); c != null && c.collect == null && c.event == null && (c.trip ?: "") == s.at }.distinct()
     }
+
+    /** Whether an item can be put on the board on screen (bakery items stay home, trip items stay on the trip). */
+    fun belongsHere(s: GameState, item: String) = Content.boardOf(item).let { it == null || it == s.at }
 
     /** Dragging an item from one cell to another: merge, move or swap. */
     fun move(s: GameState, from: Int, to: Int, rnd: Random): Outcome {
@@ -351,6 +363,7 @@ object Engine {
 
     fun unstore(s: GameState, slot: Int): Outcome {
         val item = s.storage.getOrNull(slot) ?: return Outcome(s)
+        if (!belongsHere(s, item)) return Outcome(s, listOf(Fx.Error, Fx.Message(if (s.at.isEmpty()) "That belongs on your trip's board." else "That belongs back at the bakery.")))
         val to = nearestEmpty(s.board, idx(BOARD_ROWS / 2, BOARD_COLS / 2)) ?: return Outcome(s, listOf(Fx.Error, Fx.Message("The board is full!")))
         val board = s.board.toMutableList().also { it[to] = Cell(item, uid = s.nextUid) }
         val st = s.storage.toMutableList().also { it[slot] = null }
@@ -365,11 +378,16 @@ object Engine {
     }
 
     /** Puts the next waiting reward item on the board. */
+    /** Gift-bubble items that can go on the board on screen. */
+    fun pendingHere(s: GameState) = s.pending.filter { belongsHere(s, it) }
+
     fun placePending(s: GameState): Outcome {
-        val item = s.pending.firstOrNull() ?: return Outcome(s)
+        val n = s.pending.indexOfFirst { belongsHere(s, it) }
+        if (n < 0) return Outcome(s)
+        val item = s.pending[n]
         val to = nearestEmpty(s.board, idx(BOARD_ROWS / 2, BOARD_COLS / 2)) ?: return Outcome(s, listOf(Fx.Error, Fx.Message("The board is full!")))
         val board = s.board.toMutableList().also { it[to] = Cell(item, uid = s.nextUid) }
-        return Outcome(s.copy(board = board, pending = s.pending.drop(1), nextUid = s.nextUid + 1, discovered = s.discovered + item),
+        return Outcome(s.copy(board = board, pending = s.pending.filterIndexed { i, _ -> i != n }, nextUid = s.nextUid + 1, discovered = s.discovered + item),
             listOf(Fx.Spawn(-1, to, s.nextUid)))
     }
 
@@ -403,7 +421,8 @@ object Engine {
         cells.forEach { board[it] = Cell() }
         var ns = s.copy(board = board, orders = s.orders.filter { it.id != orderId }, coins = s.coins + o.coins,
             passPts = s.passPts + o.pts, counters = s.counters + ("orders" to s.count("orders") + 1),
-            weekPts = s.weekPts + Goals.orderPoints(o, today))
+            weekPts = s.weekPts + Goals.orderPoints(o, today),
+            trips = if (o.cheer > 0 && s.at.isNotEmpty()) s.trips + (s.at to Trips.state(s, s.at).let { it.copy(cheer = it.cheer + o.cheer) }) else s.trips)
         val fx = mutableListOf<Fx>(Fx.OrderDone(orderId, o.coins))
         val xo = addXp(ns, o.xp)
         ns = xo.state; fx += xo.fx
@@ -446,6 +465,7 @@ object Engine {
 
     fun newOrder(s: GameState, rnd: Random): Order? {
         val chains = ownedChains(s).ifEmpty { return null }
+        Trips.byId(s.at)?.let { return Trips.newOrder(s, it, chains, rnd) }
         val busy = s.orders.map { it.customer }.toSet()
         val who = Content.customers.filter { it.id !in busy }.randomOrNull(rnd) ?: Content.customers.random(rnd)
         val count = if (s.level >= 3 && rnd.nextInt(100) < 35) 2 else 1

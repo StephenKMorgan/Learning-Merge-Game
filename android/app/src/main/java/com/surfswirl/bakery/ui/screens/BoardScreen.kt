@@ -159,7 +159,11 @@ private fun Hud(vm: GameViewModel, state: GameState, geo: Geometry) {
                 CurrencyPill("high_voltage", "${state.energy}", Palette.Energy, Modifier.weight(1f).onGloballyPositioned {
                     val p = it.positionInWindow(); geo.energy = Offset(p.x + 30f, p.y + it.size.height / 2f)
                 }, desc = "Energy ${state.energy}") { vm.pushDialog(Dialog.OutOfEnergy) }
-                CurrencyPill("coin", "${state.coins}", Palette.Coin, Modifier.weight(1f).onGloballyPositioned {
+                val trip = com.surfswirl.bakery.game.Trips.byId(state.at)
+                if (trip != null) CurrencyPill(trip.currencyArt, "${com.surfswirl.bakery.game.Trips.cheer(state, trip.id)}", Palette.Ruby, Modifier.weight(1f).onGloballyPositioned {
+                    val p = it.positionInWindow(); geo.coins = Offset(p.x + 30f, p.y + it.size.height / 2f)
+                }, desc = "${trip.currency} ${com.surfswirl.bakery.game.Trips.cheer(state, trip.id)}") { vm.go(Screen.BAKERY) }
+                else CurrencyPill("coin", "${state.coins}", Palette.Coin, Modifier.weight(1f).onGloballyPositioned {
                     val p = it.positionInWindow(); geo.coins = Offset(p.x + 30f, p.y + it.size.height / 2f)
                 }, desc = "Coins ${state.coins}")
                 CurrencyPill("gem_stone", "${state.rubies}", Palette.Ruby, Modifier.weight(1f).onGloballyPositioned {
@@ -193,12 +197,13 @@ private fun Orders(vm: GameViewModel, state: GameState) {
 private fun OrderCard(vm: GameViewModel, state: GameState, o: Order) {
     val ready = Engine.orderCells(state, o) != null
     val who = Content.character(o.customer)
+    val names = LocalNames.current
     val enter = remember { Animatable(0.3f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 300f)) }
     Panel(Modifier.width(if (o.wants.size > 1) 176.dp else 138.dp).height(104.dp)
         .graphicsLayer { scaleX = enter.value; scaleY = enter.value }
-        .semantics { contentDescription = "Order from ${who.name}" }
-        .clickable { vm.toast("${who.name}: “${o.line}”") },
+        .semantics { contentDescription = "Order from ${names(who.name)}" }
+        .clickable { vm.toast("${names(who.name)}: “${o.line}”") },
         color = if (ready) Color(0xFFE9FFE4).night() else Palette.Cream) {
         Column(Modifier.padding(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -218,9 +223,15 @@ private fun OrderCard(vm: GameViewModel, state: GameState, o: Order) {
             Spacer(Modifier.height(4.dp))
             if (ready) CandyButton("Serve", Modifier.fillMaxWidth().pulse(), small = true) { vm.serve(o.id) }
             else Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 4.dp)) {
+                if (o.cheer > 0) {
+                    ItemArt(com.surfswirl.bakery.game.Trips.byId(state.at)?.currencyArt ?: "christmas_tree", Modifier.size(20.dp)); Text(" ${o.cheer}", style = MaterialTheme.typography.titleSmall)
+                    Spacer(Modifier.width(8.dp))
+                }
                 ItemArt("coin", Modifier.size(20.dp)); Text(" ${o.coins}", style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.width(8.dp))
-                ItemArt("glowing_star", Modifier.size(18.dp)); Text(" ${o.xp}", style = MaterialTheme.typography.titleSmall)
+                if (o.cheer == 0) {
+                    Spacer(Modifier.width(8.dp))
+                    ItemArt("glowing_star", Modifier.size(18.dp)); Text(" ${o.xp}", style = MaterialTheme.typography.titleSmall)
+                }
             }
         }
     }
@@ -234,7 +245,8 @@ private data class DragState(val from: Int, val pos: Offset)
 private fun Board(vm: GameViewModel, state: GameState, ui: Ui, geo: Geometry) {
     val colors = LocalGameColors.current
     // The board takes on the colours of the current chapter's place.
-    val palette = boardPalette(com.surfswirl.bakery.game.Story.chapterIndex(state.tasksDone), colors)
+    val palette = if (state.at.isNotEmpty()) Triple(colors.tileA, colors.tileB, colors.frame)
+        else boardPalette(com.surfswirl.bakery.game.Story.chapterIndex(state.tasksDone), colors)
     val now by vm.clock.collectAsStateWithLifecycle()
     val lastTouch by vm.lastTouch.collectAsStateWithLifecycle()
     val board by rememberUpdatedState(state.board)
@@ -441,12 +453,13 @@ private fun InfoBar(vm: GameViewModel, state: GameState, ui: Ui) {
                 }
                 ItemActions(vm, state, sel)
             }
-            if (state.pending.isNotEmpty()) {
+            val pending = Engine.pendingHere(state)
+            if (pending.isNotEmpty()) {
                 Spacer(Modifier.width(6.dp))
                 Box(Modifier.semantics { contentDescription = "Gifts" }.clickable { vm.placePending() }) {
-                    ItemArt(Content.art(state.pending.first()).let { if (Content.isGenerator(state.pending.first())) it else "wrapped_gift" },
+                    ItemArt(Content.art(pending.first()).let { if (Content.isGenerator(pending.first())) it else "wrapped_gift" },
                         Modifier.size(50.dp).wiggle(true, 5f))
-                    Badge("${state.pending.size}", Modifier.align(Alignment.TopEnd))
+                    Badge("${pending.size}", Modifier.align(Alignment.TopEnd))
                 }
             }
         }
@@ -527,9 +540,10 @@ private fun BottomBar(vm: GameViewModel, state: GameState) {
     val ev = Events.active(today)
     val passDot = (0 until Engine.passTier(state)).any { it !in state.passClaimedFree || (Engine.vip(state, today) && it !in state.passClaimedVip) }
     val eventDot = ev != null && ev.milestones.withIndex().any { (i, m) -> state.eventPts >= m.first && i !in state.eventClaimed }
-    val bakeryDot = Story.nextTaskAffordable(state, today)
+    val trip = com.surfswirl.bakery.game.Trips.byId(state.at)
+    val bakeryDot = if (trip != null) trip.places.any { tripPlaceHasNews(trip, it, state) } else Story.nextTaskAffordable(state, today)
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-        NavButton("house", "Map", dot = bakeryDot) { vm.go(Screen.BAKERY) }
+        NavButton(if (trip != null) "santa_claus" else "house", "Map", dot = bakeryDot) { vm.go(Screen.BAKERY) }
         NavButton("shopping_bags", "Shop", dot = state.freeTreatDay != today.toString()) { vm.go(Screen.SHOP) }
         NavButton("ticket", "Pass", dot = passDot) { vm.go(Screen.PASS) }
         if (ev != null) NavButton(ev.icon, "Event", dot = eventDot) { vm.go(Screen.EVENT) }

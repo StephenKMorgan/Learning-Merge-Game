@@ -22,6 +22,8 @@ import com.surfswirl.bakery.game.Offer
 import com.surfswirl.bakery.game.Outcome
 import com.surfswirl.bakery.game.Reward
 import com.surfswirl.bakery.game.Story
+import com.surfswirl.bakery.game.Trips
+import com.surfswirl.bakery.game.Keepsakes
 import com.surfswirl.bakery.notify.EnergyReminder
 import com.surfswirl.bakery.puzzles.Brain
 import com.surfswirl.bakery.puzzles.Category
@@ -48,6 +50,7 @@ enum class Screen { BOARD, BAKERY, SHOP, PASS, EVENT, SETTINGS, STATS, PUZZLE, P
 sealed interface Purpose {
     data class Buy(val offer: Offer) : Purpose
     data class Recharge(val genId: String) : Purpose
+    data class Ticket(val trip: String) : Purpose
 }
 
 data class PuzzleSession(
@@ -81,6 +84,10 @@ sealed interface Dialog {
     data object Customize : Dialog
     /** A map location's card: its stories (places) and progress. */
     data class Location(val id: String) : Dialog
+    /** Pick a name (the lead reindeer). */
+    data class NameIt(val key: String, val prompt: String, val suggestion: String) : Dialog
+    data object Keepsakes : Dialog
+    data class NewKeepsake(val id: String) : Dialog
 }
 
 data class Ui(
@@ -92,6 +99,9 @@ data class Ui(
     val toastId: Long = 0,
     /** The story place open on the PLACE screen. */
     val place: String = "bakery",
+    /** A flight in progress (trip id, or "" flying home): the screen shows the plane crossing the sky. */
+    val flight: String? = null,
+    val flightId: Long = 0,
 )
 
 class GameViewModel(
@@ -207,8 +217,17 @@ class GameViewModel(
     fun closeDialog() = _ui.update { it.copy(dialogs = it.dialogs.drop(1)) }
 
     fun refresh() {
-        val before = _state.value.eventId
+        val keepBefore = _state.value.keepsakes
         apply(Engine.refresh(_state.value, now(), today(), rnd))
+        announceKeepsakes(keepBefore)
+        // A trip opening (early, or on its day): Walt brings the letter, once.
+        for (t in Trips.all) {
+            val key = "trip_open_${t.id}"
+            if (Trips.isOpen(t, _state.value, today()) && key !in _state.value.seenStory && "intro" in _state.value.seenStory) {
+                _state.update { it.copy(seenStory = it.seenStory + key) }
+                pushDialog(Dialog.Talk(t.opening, t.name))
+            }
+        }
         val ev = Events.byId(_state.value.eventId)
         val key = "event_intro_${_state.value.eventId}_${today().year}"
         if (ev != null && ev.intro.isNotEmpty() && key !in _state.value.seenStory && "intro" in _state.value.seenStory) {
@@ -226,7 +245,7 @@ class GameViewModel(
         val m = music ?: return
         val s = _state.value
         val hour = java.time.Instant.ofEpochMilli(now()).atZone(java.time.ZoneId.systemDefault()).hour
-        val theme = Events.themeFor(s.settings, today()).id
+        val theme = if (s.at.isNotEmpty()) "frosty" else Events.themeFor(s.settings, today()).id
         val styles = when {
             _ui.value.screen == Screen.PUZZLE -> listOf(com.surfswirl.bakery.music.Styles.puzzle)
             hour >= 20 || hour < 6 -> listOf(com.surfswirl.bakery.music.Styles.night)
@@ -371,6 +390,7 @@ class GameViewModel(
     // ---------------------------------------------------------------- bakery
 
     fun doTask(id: String) {
+        if (Trips.tripOfTask(id) != null) { doTripTask(id); return }
         val before = _state.value
         val o = Engine.completeTask(before, id, today())
         apply(o)
@@ -384,6 +404,63 @@ class GameViewModel(
             pushDialog(Dialog.Talk(lines, t.title))
             if (before.tutorial == 4) advanceTutorial(5)
         }
+    }
+
+    private fun doTripTask(id: String) {
+        val before = _state.value
+        val trip = Trips.tripOfTask(id) ?: return
+        val o = Trips.completeTask(before, id, today())
+        apply(o)
+        if (id in o.state.tasksDone && id !in before.tasksDone) {
+            sfx?.play(Sound.SPARKLE); haptics?.celebrate()
+            val t = Story.task(id)!!
+            val lines = t.after.toMutableList()
+            val chIdx = trip.chapters.indexOfFirst { c -> c.tasks.any { it.id == id } }
+            val next = trip.chapters.getOrNull(chIdx + 1)
+            if (trip.chapters[chIdx].tasks.all { it.id in o.state.tasksDone } && next != null) lines += next.intro
+            pushDialog(Dialog.Talk(lines, t.title))
+            announceKeepsakes(before.keepsakes)
+        }
+    }
+
+    private fun announceKeepsakes(before: Set<String>) {
+        for (k in _state.value.keepsakes - before) pushDialog(Dialog.NewKeepsake(k))
+    }
+
+    // ---------------------------------------------------------------- trips
+
+    /** Buy a ticket for a trip (paid with puzzles, like the shop). */
+    fun buyTicket(trip: String) {
+        val t = Trips.byId(trip) ?: return
+        closeDialog()
+        startPuzzles(Purpose.Ticket(trip), t.ticketEffort, t.ticketPuzzles)
+    }
+
+    /** Fly to a trip, or home with "". Plays the flight, then shows the arrival story. */
+    fun fly(to: String) {
+        val before = _state.value
+        val o = Trips.fly(before, to, today(), rnd)
+        if (o.state.at == before.at) { apply(o); return }
+        sfx?.play(Sound.WHOOSH)
+        apply(o)
+        _ui.update { it.copy(screen = Screen.BOARD, selected = null, dialogs = emptyList(), flight = to, flightId = it.flightId + 1) }
+        if (to.isEmpty()) { Trips.byId(before.at)?.let { pushDialog(Dialog.Talk(it.departure)) }; return }
+        val t = Trips.byId(to)!!
+        val first = "trip_arrive_${t.id}" !in _state.value.seenStory
+        _state.update { it.copy(seenStory = it.seenStory + "trip_arrive_${t.id}") }
+        pushDialog(Dialog.Talk(if (first) t.firstArrival else t.arrival, if (first) t.name else ""))
+        if (first) t.chapters.firstOrNull()?.let { pushDialog(Dialog.Talk(it.intro, it.title)) }
+        val key = t.nameKey
+        if (key != null && key !in _state.value.names) pushDialog(Dialog.NameIt(key, t.namePrompt, t.nameDefault))
+    }
+
+    fun flightDone() = _ui.update { it.copy(flight = null) }
+
+    fun setName(key: String, name: String) {
+        val n = name.trim().take(com.surfswirl.bakery.game.Looks.MAX_NAME)
+        _state.update { it.copy(names = it.names + (key to n.ifEmpty { Trips.all.firstOrNull { t -> t.nameKey == key }?.nameDefault ?: "" })) }
+        closeDialog()
+        sfx?.play(Sound.SPARKLE)
     }
 
     // ---------------------------------------------------------------- daily, shop, pass, event
@@ -421,8 +498,8 @@ class GameViewModel(
         when {
             layer.id.startsWith("surf") -> { woof(); pushDialogFront(Dialog.Talk(listOf(com.surfswirl.bakery.game.Line("surf", surfLines.random(rnd))))) }
             layer.id.startsWith("mandy") -> pushDialogFront(Dialog.Talk(listOf(com.surfswirl.bakery.game.Line("mandy", mandyLines.random(rnd)))))
-            layer.show.startsWith("done:") -> {
-                val id = layer.show.removePrefix("done:")
+            layer.task != null -> {
+                val id = layer.task!!
                 Story.task(id)?.let { pushDialogFront(Dialog.Talk(it.after, it.title)); return }
                 for (ev in Events.events) ev.decor.forEachIndexed { i, (title, lines) ->
                     if (ev.decorId(i) == id) { pushDialogFront(Dialog.Talk(lines, title)); return }
@@ -442,7 +519,7 @@ class GameViewModel(
         applySettings()
     }
 
-    fun theme() = Events.themeFor(_state.value.settings, today())
+    fun theme() = Events.themeFor(_state.value.settings, today(), _state.value.at)
 
     fun exportSave(): String = SaveCodec.encode(_state.value)
 
@@ -537,7 +614,11 @@ class GameViewModel(
     private fun finishPurpose(p: PuzzleSession) {
         val lucky = p.bonuses > 0
         val mult = if (lucky) 1.25 else 1.0
-        val back = when (p.purpose) { is Purpose.Buy -> if (p.purpose.offer.id == "energy_rescue") Screen.BOARD else Screen.SHOP; is Purpose.Recharge -> Screen.BOARD }
+        val back = when (p.purpose) {
+            is Purpose.Buy -> if (p.purpose.offer.id == "energy_rescue") Screen.BOARD else Screen.SHOP
+            is Purpose.Recharge -> Screen.BOARD
+            is Purpose.Ticket -> Screen.BAKERY
+        }
         _ui.update { it.copy(puzzle = null, screen = back) }
         when (val pp = p.purpose) {
             is Purpose.Buy -> {
@@ -546,6 +627,16 @@ class GameViewModel(
                 val r = (o.fx.firstOrNull { it is Fx.Granted } as? Fx.Granted)?.reward ?: pp.offer.reward
                 handleFx(Fx.Granted(r))
                 pushDialog(Dialog.Rewarded(r, if (pp.offer.id == "vip") "VIP unlocked!" else pp.offer.title, lucky))
+            }
+            is Purpose.Ticket -> {
+                val t = Trips.byId(pp.trip)!!
+                var s = Trips.buyTicket(_state.value, pp.trip)
+                val extra = if (lucky) Reward(energy = 20) else Reward()
+                s = Engine.grant(s, extra)
+                _state.value = s
+                handleFx(Fx.Granted(extra))
+                pushDialog(Dialog.Rewarded(extra, "${t.vehicle} ticket to ${t.name}!", lucky))
+                pushDialog(Dialog.Location(t.from))
             }
             is Purpose.Recharge -> {
                 var s = Engine.rechargeNow(_state.value, pp.genId)

@@ -59,11 +59,16 @@ data class SceneLayer(
     /** A hair style id or "glasses": only shown when the baker's look uses it. */
     val variant: String = "",
 ) {
-    fun visible(done: Set<String>, avatar: com.surfswirl.bakery.game.Avatar = com.surfswirl.bakery.game.Avatar()) = avatar.shows(variant) && when {
-        show.startsWith("done:") -> show.removePrefix("done:") in done
-        show.startsWith("undone:") -> show.removePrefix("undone:") !in done
-        else -> true
-    }
+    /** "always", "done:<task>", "undone:<task>", or several joined with "&" (all must hold). */
+    fun visible(done: Set<String>, avatar: com.surfswirl.bakery.game.Avatar = com.surfswirl.bakery.game.Avatar()) = avatar.shows(variant) &&
+        show.split('&').all { c -> when {
+            c.startsWith("done:") -> c.removePrefix("done:") in done
+            c.startsWith("undone:") -> c.removePrefix("undone:") !in done
+            else -> true
+        } }
+
+    /** The task this layer shows off once done (its first "done:" condition). */
+    val task get() = show.split('&').firstOrNull { it.startsWith("done:") }?.removePrefix("done:")
 }
 
 @Serializable
@@ -150,7 +155,7 @@ fun SceneView(scene: String, done: Set<String>, nextTask: String?, onTapLayer: (
             }
         }
         // Where the next decoration will go
-        val target = nextTask?.let { t -> def.layers.firstOrNull { it.show == "done:$t" } }
+        val target = nextTask?.let { t -> def.layers.firstOrNull { it.task == t } }
         if (target != null) {
             val cx = (target.x + target.w / 2f) * k
             val cy = (target.y + target.h / 2f) * k

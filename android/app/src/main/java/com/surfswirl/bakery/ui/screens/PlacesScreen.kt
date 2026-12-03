@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import com.surfswirl.bakery.game.Events
 import com.surfswirl.bakery.game.GameState
 import com.surfswirl.bakery.game.Story
+import com.surfswirl.bakery.game.Trips
+import com.surfswirl.bakery.game.Keepsakes
 import com.surfswirl.bakery.ui.Dialog
 import com.surfswirl.bakery.ui.GameViewModel
 import com.surfswirl.bakery.ui.Screen
@@ -88,11 +90,12 @@ object MapData {
     @kotlinx.serialization.Serializable
     data class Map(val w: Int, val h: Int, val spots: kotlin.collections.Map<String, List<Int>>,
                    val reveal: kotlin.collections.Map<String, Int> = emptyMap(), val anims: MapAnims = MapAnims())
-    private var map: Map? = null
-    fun get(ctx: android.content.Context): Map? = map ?: runCatching {
+    private val maps = mutableMapOf<String, Map>()
+    /** A map's layout: "map" is Maple Lane, trips have their own ("northpole"). */
+    fun get(ctx: android.content.Context, name: String = "map"): Map? = maps[name] ?: runCatching {
         kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString(Map.serializer(),
-            ctx.assets.open("scenes/map.json").bufferedReader().readText())
-    }.getOrNull().also { map = it }
+            ctx.assets.open("scenes/$name.json").bufferedReader().readText())
+    }.getOrNull()?.also { maps[name] = it }
 }
 
 /**
@@ -102,6 +105,7 @@ object MapData {
  */
 @Composable
 fun BakeryScreen(vm: GameViewModel, state: GameState) {
+    Trips.byId(state.at)?.let { TripMapScreen(vm, state, it); return }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val today = vm.today()
     val map = androidx.compose.runtime.remember { MapData.get(ctx) }
@@ -130,7 +134,7 @@ fun BakeryScreen(vm: GameViewModel, state: GameState) {
                 MapLife(map.anims, k, Modifier.matchParentSize())
                 MapNight(map.anims, k, light, Modifier.matchParentSize())
                 // Fog of war: one cloud layer over the whole town, with soft clearings cut around open places.
-                val openIds = Story.locations.filter { openPlaces(it, state, today).isNotEmpty() }.map { it.id }
+                val openIds = Story.locations.filter { locationOpen(it, state, today) }.map { it.id }
                 val fog = androidx.compose.runtime.remember(openIds) { fogWithClearings(ctx, map, openIds) }
                 val drift = androidx.compose.animation.core.rememberInfiniteTransition(label = "fog")
                 val dx by drift.animateFloat(initialValue = -12f, targetValue = 12f, animationSpec = androidx.compose.animation.core.infiniteRepeatable(
@@ -145,16 +149,27 @@ fun BakeryScreen(vm: GameViewModel, state: GameState) {
                 for (loc in Story.locations) {
                     val spot = map.spots[loc.id] ?: continue
                     val open = openPlaces(loc, state, today)
-                    val news = open.any { placeHasNews(it, state, today) }
+                    val trip = Trips.tripFrom(loc.id)
+                    val tripOpen = trip != null && Trips.isOpen(trip, state, today)
+                    val news = open.any { placeHasNews(it, state, today) } || (tripOpen && !Trips.state(state, trip!!.id).ticket)
                     val cx = with(density) { (spot[0] * k).toDp() }
                     val cy = with(density) { (spot[1] * k).toDp() }
-                    if (open.isEmpty()) LockedSpot(loc, cx, cy) { vm.toast("${loc.name}: ${loc.teaser}") }
-                    else MapPin(loc, cx, cy, news, loc.id == current) { vm.pushDialog(Dialog.Location(loc.id)) }
+                    if (open.isEmpty() && !tripOpen) LockedSpot(loc, comingTeaser(loc, state, today), cx, cy) { vm.toast("${loc.name}: ${comingTeaser(loc, state, today)}") }
+                    else MapPin(loc.name, if (tripOpen) trip!!.vehicleArt else loc.icon, cx, cy, news, loc.id == current) { vm.pushDialog(Dialog.Location(loc.id)) }
                 }
               }
             }
         }
     }
+}
+
+/** A location is out of the fog once it has a place to visit, or a trip leaving from it. */
+fun locationOpen(loc: Story.Location, state: GameState, today: java.time.LocalDate) =
+    openPlaces(loc, state, today).isNotEmpty() || Trips.tripFrom(loc.id)?.let { Trips.isOpen(it, state, today) } == true
+
+private fun comingTeaser(loc: Story.Location, state: GameState, today: java.time.LocalDate): String {
+    val t = Trips.tripFrom(loc.id)
+    return if (t != null && Trips.isComing(t, state, today)) "${t.vehicle} to ${t.name}: Dec ${t.opens.dayOfMonth}" else loc.teaser
 }
 
 /** The fog image with a soft hole cut around each open location (done once per set of open places). */
@@ -177,30 +192,30 @@ private fun fogWithClearings(ctx: android.content.Context, map: MapData.Map, ope
 }
 
 @Composable
-private fun MapPin(loc: Story.Location, cx: androidx.compose.ui.unit.Dp, cy: androidx.compose.ui.unit.Dp, news: Boolean, current: Boolean, onClick: () -> Unit) {
-    Column(Modifier.offset(cx - 60.dp, cy - 92.dp).width(120.dp).semantics { contentDescription = "Location ${loc.name}" }
+fun MapPin(name: String, icon: String, cx: androidx.compose.ui.unit.Dp, cy: androidx.compose.ui.unit.Dp, news: Boolean, current: Boolean, onClick: () -> Unit) {
+    Column(Modifier.offset(cx - 60.dp, cy - 92.dp).width(120.dp).semantics { contentDescription = "Location $name" }
         .clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box {
             Box(Modifier.size(56.dp).then(if (current) Modifier.bob(4f, 900) else Modifier).clip(androidx.compose.foundation.shape.CircleShape)
                 .background(Palette.Card).border(3.dp, if (current) Palette.Orange else Palette.Pink, androidx.compose.foundation.shape.CircleShape),
-                contentAlignment = Alignment.Center) { ItemArt(loc.icon, Modifier.size(36.dp)) }
+                contentAlignment = Alignment.Center) { ItemArt(icon, Modifier.size(36.dp)) }
             if (news) Badge("!", Modifier.align(Alignment.TopEnd), color = Palette.Ruby)
         }
         Box(Modifier.padding(top = 2.dp).clip(RoundedCornerShape(50)).background(Color(0xE65B3220)).padding(horizontal = 8.dp, vertical = 2.dp)) {
-            Text(loc.name, style = MaterialTheme.typography.labelSmall, color = Color.White, textAlign = TextAlign.Center, maxLines = 2)
+            Text(name, style = MaterialTheme.typography.labelSmall, color = Color.White, textAlign = TextAlign.Center, maxLines = 2)
         }
     }
 }
 
 @Composable
-private fun LockedSpot(loc: Story.Location, cx: androidx.compose.ui.unit.Dp, cy: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
+private fun LockedSpot(loc: Story.Location, teaser: String, cx: androidx.compose.ui.unit.Dp, cy: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     // A small label floating on the fog: you can't see the place yet, only a hint of what's coming.
     Row(Modifier.offset(cx - 80.dp, cy - 18.dp).width(160.dp).semantics { contentDescription = "Locked ${loc.name}" }
         .clickable(onClick = onClick).clip(RoundedCornerShape(50)).background(Color(0xCCFFFFFF))
         .border(1.5.dp, Color(0x66A0AEC0), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         ItemArt("locked", Modifier.size(16.dp)); Spacer(Modifier.width(4.dp))
-        Text(loc.teaser, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, color = Palette.CocoaSoft, maxLines = 2)
+        Text(teaser, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, color = Palette.CocoaSoft, maxLines = 2)
     }
 }
 
@@ -212,6 +227,18 @@ fun LocationCard(vm: GameViewModel, state: GameState, id: String) {
     Card(vm, loc.name) {
         if (loc.blurb.isNotEmpty()) Text(loc.blurb, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(8.dp))
+        Trips.tripFrom(loc.id)?.let { TripDeparture(vm, state, it) }
+        if (loc.id == "bakery") Panel(Modifier.fillMaxWidth().padding(vertical = 4.dp).semantics { contentDescription = "Keepsake case" }
+            .clickable { vm.pushDialog(Dialog.Keepsakes) }, color = Color(0xFFFFF6D6).night()) {
+            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                ItemArt(state.keepsakes.maxOrNull()?.let { Keepsakes.parse(it)?.first }?.let { Keepsakes.def(it)?.art } ?: "cookie", Modifier.size(42.dp))
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Keepsake Case", style = MaterialTheme.typography.titleMedium)
+                    Text("${state.keepsakes.size} keepsake cookie${if (state.keepsakes.size == 1) "" else "s"} on display", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
         for (pid in loc.places) {
             val p = Story.places.firstOrNull { it.id == pid } ?: continue
             val open = placeOpen(p, state, today)
@@ -252,12 +279,17 @@ private fun placeSummary(p: Story.Place, state: GameState): Pair<String, Float> 
 /** One story place: its scene, next task or decoration, and finished moments to replay. */
 @Composable
 fun PlaceScreen(vm: GameViewModel, state: GameState, placeId: String) {
-    val place = Story.places.firstOrNull { it.id == placeId } ?: Story.places.first()
+    val place = (Story.places + Trips.places).firstOrNull { it.id == placeId } ?: Story.places.first()
+    val trip = Trips.byId(place.trip ?: "")
     val done = state.tasksDone + state.eventDecor
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         ScreenHeader(vm, state, place.name, back = Screen.BAKERY)
         LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (place.event != null) eventPlace(vm, state, place, done) else chapterPlace(vm, state, place, done, Story.chapterIndex(state.tasksDone))
+            when {
+                trip != null -> tripPlace(vm, state, trip, place, done)
+                place.event != null -> eventPlace(vm, state, place, done)
+                else -> chapterPlace(vm, state, place, done, Story.chapterIndex(state.tasksDone))
+            }
         }
     }
 }

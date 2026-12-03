@@ -68,7 +68,7 @@ class Geometry {
 fun App(vm: GameViewModel) {
     val state by vm.state.collectAsStateWithLifecycle()
     val ui by vm.ui.collectAsStateWithLifecycle()
-    val theme = remember(state.settings.theme, state.eventId) { vm.theme() }
+    val theme = remember(state.settings.theme, state.eventId, state.at) { vm.theme() }
     val particles = remember { Particles() }
     val geo = remember { Geometry() }
     val widthPx = with(LocalDensity.current) { LocalConfiguration.current.screenWidthDp.dp.toPx() }
@@ -100,7 +100,9 @@ fun App(vm: GameViewModel) {
         }
     }
 
-    androidx.compose.runtime.CompositionLocalProvider(com.surfswirl.bakery.ui.theme.LocalAvatar provides state.settings.avatar) {
+    val names = remember(state.names) { { text: String -> com.surfswirl.bakery.game.Trips.personalize(state, text) } }
+    androidx.compose.runtime.CompositionLocalProvider(com.surfswirl.bakery.ui.theme.LocalAvatar provides state.settings.avatar,
+        com.surfswirl.bakery.ui.screens.LocalNames provides names) {
     val dark = when (state.settings.darkMode) { "on" -> true; "off" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
     BakeryTheme(theme, dark) {
         val c = LocalGameColors.current
@@ -123,6 +125,7 @@ fun App(vm: GameViewModel) {
                 }
             }
             DialogHost(vm, state, ui, particles)
+            com.surfswirl.bakery.ui.screens.FlightOverlay(vm, ui)
             ParticleLayer(particles)
             Toast(ui.toast, ui.toastId)
         }

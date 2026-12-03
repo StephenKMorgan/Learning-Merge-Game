@@ -77,7 +77,7 @@ object MapTime {
 
 /** Seconds on a loop, for all the map's little movements. */
 @Composable
-private fun mapClock(): Float {
+internal fun mapClock(): Float {
     val t = rememberInfiniteTransition(label = "map")
     val s by t.animateFloat(0f, 600f, infiniteRepeatable(tween(600_000, easing = LinearEasing), RepeatMode.Restart), label = "s")
     return s

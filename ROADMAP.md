@@ -84,3 +84,7 @@ Check how far she is on the map before each release to tune costs.
   layout checker, animations, seasons and time of day, a harbour pin for a future ferry to a new map.
 - 2026-11 (after 1.3.0): gift boxes felt worthless (now sure treats + order helper + surprise), wanted a male option
   in the character creator (short hair, beard) and dark mode. Shipped in 1.3.1 (Nov 30).
+- Dec 3: Frosty finished in 3 days (one chain is too quick). Added the **North Pole trip** (separate board, generic trip system for
+  future events), Holiday Cheer, 4 places, keepsake case. Ship as 1.3.2 before Dec 15. Ideas next: more trips for other events
+  (the harbour ferry to a second map), let the North Pole return next December with new places.
+
